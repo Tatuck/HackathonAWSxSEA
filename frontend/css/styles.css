@@ -1,7 +1,7 @@
 /* SEA Avisos · sistema visual
-   Tipo: Schibsted Grotesk (texto y titulares) + JetBrains Mono (cifras y etiquetas).
+   Tipo: Noto Sans (texto) + Noto Sans Mono (titulares, cifras y etiquetas).
    Color: marca SEA (naranja #FF9900, tinta #161D26) sobre un blanco cálido. */
-@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@500;600;700&display=swap');
 
 :root {
   --bg: #fbfaf8;
@@ -49,9 +49,9 @@
 
   --uni: #161d26;
 
-  --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: var(--font-sans);
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: 'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --container-max: 1200px;
   --gutter: 20px;
@@ -902,27 +902,139 @@ a.card:hover .card-cta span {
 
 .site-footer {
   margin-top: 56px;
-  padding-block: 28px;
-  border-top: 1px solid var(--border);
+  background: var(--inv-bg);
+  color: var(--inv-muted);
+  border-top: 3px solid var(--accent);
+  padding-block: 36px 28px;
   font-size: 0.88rem;
-  color: var(--ink-muted);
-}
-
-.site-footer .container {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
 }
 
 .site-footer a {
-  color: var(--ink-muted);
+  color: var(--accent);
+}
+
+.site-footer a:hover {
+  color: #ffb84d;
+}
+
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--inv-border);
+}
+
+.footer-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-tagline {
+  color: var(--inv-ink);
+  font-size: 0.92rem;
+  margin: 4px 0 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.footer-links a {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: #ffb84d;
+  text-decoration: underline;
+  text-decoration-color: #ffb84d;
+}
+
+.footer-unis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--inv-border);
+}
+
+.footer-uni-pill {
+  background: var(--inv-surface);
+  border: 1px solid var(--inv-border);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px 4px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--inv-ink);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 20px;
+  padding-top: 18px;
+  font-size: 0.82rem;
+}
+
+.footer-copy {
+  color: var(--inv-muted);
+}
+
+.footer-accent {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.footer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 153, 0, 0.14);
+  border: 1px solid rgba(255, 153, 0, 0.45);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
 }
 
 /* ==========================================================================
-   Universidades: chips y filtro
+   Universidades: logos, chips y filtro
    ========================================================================== */
+
+.uni-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.uni-logo svg {
+  display: block;
+  border-radius: 4px;
+}
 
 .uni-chip {
   display: inline-flex;

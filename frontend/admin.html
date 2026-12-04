@@ -622,8 +622,24 @@
 
     <footer class="site-footer">
       <div class="container">
-        <span>SEA Avisos · Comunicación coordinada entre los clubs universitarios de la SEA</span>
-        <a href="./index.html">Ver el tablón de eventos</a>
+        <div class="footer-top">
+          <div>
+            <span class="footer-brand">SEA Avisos</span>
+            <p class="footer-tagline">Comunicación entre los 7 clubs universitarios de la SEA.</p>
+          </div>
+          <nav class="footer-links" aria-label="Enlaces del pie">
+            <a href="index.html">Eventos</a>
+            <a href="perfil.html">Mi perfil</a>
+            <a href="admin.html">Panel de organizadores</a>
+          </nav>
+        </div>
+        <div id="footer-unis" class="footer-unis" aria-label="Universidades participantes"></div>
+        <div class="footer-bottom">
+          <p class="footer-copy">
+            © 2026 <span class="footer-accent">SEA Avisos</span> · Hackathon <span class="footer-accent">AWS x SEA</span> (Módulo 6). Todos los derechos reservados.
+          </p>
+          <span class="footer-badge">AWS Serverless · eu-west-1</span>
+        </div>
       </div>
     </footer>
 
@@ -706,5 +722,14 @@
 
     <script type="module" src="js/session.js"></script>
     <script type="module" src="./js/admin.js"></script>
+    <script type="module">
+      import { UNIVERSITY_LIST, getUniversityLogo } from "./js/universities.js";
+      const el = document.getElementById("footer-unis");
+      if (el) {
+        el.innerHTML = UNIVERSITY_LIST.map(
+          (u) => `<span class="footer-uni-pill">${getUniversityLogo(u.id, { size: 18 })}<span>${u.shortName}</span></span>`
+        ).join("");
+      }
+    </script>
   </body>
 </html>

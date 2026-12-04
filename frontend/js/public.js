@@ -1,6 +1,6 @@
 import { listEvents, getEvent, signup } from "./api.js";
 import { MOCK } from "./config.js";
-import { UNIVERSITY_LIST, getUniversity } from "./universities.js";
+import { UNIVERSITY_LIST, getUniversity, getUniversityLogo } from "./universities.js";
 import { getUser, updateUser, onUserChange } from "./session.js";
 
 const REFRESH_INTERVAL_MS = 5000;
@@ -325,11 +325,7 @@ function initFeedPage() {
       btn.className = "filter-pill";
       btn.dataset.uni = uni.id;
       btn.style.setProperty("--uni", uni.color);
-      const dot = document.createElement("span");
-      dot.className = "filter-dot";
-      dot.setAttribute("aria-hidden", "true");
-      btn.appendChild(dot);
-      btn.appendChild(document.createTextNode(uni.shortName));
+      btn.innerHTML = `${getUniversityLogo(uni.id, { size: 18 })}<span>${escapeHtml(uni.shortName)}</span>`;
       btn.title = uni.name;
       const isActive = selectedUniversity === uni.id;
       if (isActive) btn.classList.add("active");
@@ -390,7 +386,7 @@ function initFeedPage() {
           <a class="card event-card card-ticket" style="--uni: ${escapeHtml(uni.color)}" href="${href}">
             <div class="card-top-row">
               <div class="card-header">
-                <span class="uni-chip" style="--uni: ${escapeHtml(uni.color)}">${escapeHtml(uni.shortName)}</span>
+                <span class="uni-chip" style="--uni: ${escapeHtml(uni.color)}">${getUniversityLogo(uni.id, { size: 18 })}${escapeHtml(uni.shortName)}</span>
                 <span class="event-club text-muted mono">${escapeHtml(ev.club)}</span>
               </div>
               <div class="date-badge" aria-hidden="true">
@@ -545,7 +541,7 @@ function initEventPage() {
 
     if (uniChipEl) {
       uniChipEl.style.setProperty("--uni", uni.color);
-      uniChipEl.textContent = uni.name;
+      uniChipEl.innerHTML = `${getUniversityLogo(uni.id, { size: 18 })}${escapeHtml(uni.name)}`;
     }
     if (clubEl) clubEl.textContent = ev.club || "";
     if (titleEl) titleEl.textContent = ev.title || "";
@@ -864,7 +860,7 @@ function initEventPage() {
           )}</span>
           <div>
             <p class="gate-name">${escapeHtml(user.name || "")}</p>
-            <span class="uni-chip" style="--uni:${escapeHtml(uni.color)}">${escapeHtml(uni.shortName || uni.name)}</span>
+            <span class="uni-chip" style="--uni:${escapeHtml(uni.color)}">${getUniversityLogo(uni.id, { size: 18 })}${escapeHtml(uni.shortName || uni.name)}</span>
           </div>
         </div>
         <p class="gate-email"><span class="mono">${escapeHtml(user.uniEmail || "")}</span> <span class="gate-ok">✓ verificado</span></p>
@@ -1008,10 +1004,20 @@ function initEventPage() {
   });
 }
 
+function renderFooterUniversities() {
+  const el = document.getElementById("footer-unis");
+  if (!el) return;
+  el.innerHTML = UNIVERSITY_LIST.map(
+    (u) =>
+      `<span class="footer-uni-pill">${getUniversityLogo(u.id, { size: 18 })}<span>${escapeHtml(u.shortName)}</span></span>`
+  ).join("");
+}
+
 /* ==========================================================================
    Bootstrap
    ========================================================================== */
 
+renderFooterUniversities();
 const page = document.body?.dataset?.page;
 if (page === "feed") {
   initFeedPage();
