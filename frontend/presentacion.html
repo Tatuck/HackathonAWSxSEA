@@ -304,6 +304,26 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
 .ctrl button:hover { background: #2f3946; }
 .ctrl button svg { width: 18px; height: 18px; fill: currentColor; }
 
+/* Pausa y navegación */
+.pz {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: none; align-items: center; gap: 12px; height: 44px; padding: 0 18px;
+  background: var(--orange); outline: 1px solid var(--ink); outline-offset: -1px;
+  font-family: var(--mono); font-size: 16px; font-weight: 700;
+}
+.pz::before { content: ''; width: 14px; height: 16px; border-left: 5px solid var(--ink); border-right: 5px solid var(--ink); }
+.is-paused .pz { display: flex; }
+.is-paused .blink .s-on, .is-paused .caret { animation-play-state: paused; }
+#b-pause .i-play { display: none; }
+.is-paused #b-pause .i-play { display: inline; }
+.is-paused #b-pause .i-pause { display: none; }
+.is-paused #b-pause { background: var(--orange); color: var(--ink); border-color: var(--orange); }
+.track { cursor: pointer; }
+.track::before { content: ''; position: absolute; inset: -16px 0; }
+.keys { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; max-width: 1100px; font-family: var(--mono); font-size: 16px; color: var(--muted-dk); }
+.keys li { display: flex; align-items: center; gap: 6px; }
+.keys kbd { min-width: 30px; height: 30px; padding: 0 8px; display: inline-grid; place-items: center; border: 1px solid #47515f; color: #fff; font-family: var(--mono); font-size: 14px; font-weight: 600; margin-right: 4px; }
+
 @media (prefers-reduced-motion: reduce) {
   .a, .note, .wire, .bars .b, .ok, .scene { transition-duration: .01s !important; transition-delay: 0s !important; }
   .blink .s-on, .caret { animation: none !important; }
@@ -315,6 +335,7 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
 
   <header class="bar-top">
     <div class="brand"><b>SEA</b>Avisos</div>
+    <div class="pz" id="pz" aria-live="polite">En pausa · espacio para seguir</div>
     <div class="chapter" aria-live="polite"><span class="n" id="ch-n">01</span><span id="ch-t">SEA Avisos</span></div>
   </header>
 
@@ -482,6 +503,9 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
     <div class="track" id="track"><i id="prog"></i></div>
     <div class="clock"><span id="clock"></span><span>/</span><span data-seg="00:40" class="seg-dim"></span></div>
     <div class="ctrl">
+      <button type="button" id="b-prev" title="Escena anterior (←)" aria-label="Escena anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9 12z"/></svg></button>
+      <button type="button" id="b-pause" title="Pausa (espacio)" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="i-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="i-play" d="M7 4l13 8-13 8z"/></svg></button>
+      <button type="button" id="b-next" title="Escena siguiente (→)" aria-label="Escena siguiente"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l11-7z"/></svg></button>
       <button type="button" id="b-mute" aria-pressed="false" title="Silenciar (M)"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z"/></svg><span>Sonido</span></button>
       <button type="button" id="b-replay" title="Repetir (R)"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg><span>Repetir</span></button>
     </div>
@@ -491,7 +515,15 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
     <span data-seg="00:40"></span>
     <h1><span>SEA Avisos</span> en 40 segundos</h1>
     <button id="play" type="button" autofocus><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Ver la presentación</button>
-    <p>Con música: <b>J. S. Bach, Preludio en do mayor (BWV 846)</b> · tecla espacio para empezar</p>
+    <p>Con música: <b>J. S. Bach, Preludio en do mayor (BWV 846)</b> </p>
+    <ul class="keys" aria-label="Controles de teclado">
+      <li><kbd>Espacio</kbd>pausa / sigue</li>
+      <li><kbd>←</kbd><kbd>→</kbd>escena anterior / siguiente</li>
+      <li><kbd>⇧</kbd>+<kbd>←</kbd><kbd>→</kbd>±5 s</li>
+      <li><kbd>1</kbd>…<kbd>8</kbd>ir a escena</li>
+      <li><kbd>M</kbd>sonido</li>
+      <li><kbd>R</kbd>repetir</li>
+    </ul>
   </div>
 </div>
 
@@ -608,7 +640,22 @@ const midi = (n) => {
 };
 const hz = (n) => 440 * 2 ** ((midi(n) - 69) / 12);
 
-let ctx = null, master = null, muted = false;
+// Partitura como lista de notas en segundos de la presentación: así se puede pausar y saltar.
+const SCORE = (() => {
+  const out = [], s16 = BAR / 16, order = [0, 1, 2, 3, 4, 2, 3, 4];
+  BARS.forEach((notes, b) => {
+    for (let i = 0; i < 16; i++) {
+      const idx = order[i % 8];
+      const accent = i % 8 === 0 ? 1.25 : i % 4 === 0 ? 1.05 : 0.9;
+      out.push({ t: b * BAR + i * s16, f: hz(notes[idx]), v: (idx === 0 ? 0.2 : 0.13) * accent, d: idx === 0 ? 3.2 : idx === 1 ? 2.8 : 1.7 });
+    }
+  });
+  const tf = BARS.length * BAR;
+  FINAL.forEach((n, i) => out.push({ t: tf + i * 0.06, f: hz(n), v: i < 2 ? 0.2 : 0.14, d: 6 }));
+  return out;
+})();
+
+let ctx = null, master = null, env = null, inBus = null, bus = null, voices = [], cursor = 0, muted = false;
 
 function makeReverb(c) {
   const len = Math.floor(c.sampleRate * 2.6);
@@ -622,6 +669,33 @@ function makeReverb(c) {
   return conv;
 }
 
+function initAudio() {
+  if (ctx) return;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 1;
+    master.connect(ctx.destination);
+    env = ctx.createGain();
+    env.gain.value = 0.0001;
+    env.connect(master);
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.ratio.value = 3;
+    comp.connect(env);
+    const rev = makeReverb(ctx), wet = ctx.createGain();
+    wet.gain.value = 0.32;
+    rev.connect(wet).connect(comp);
+    inBus = ctx.createGain();
+    inBus.connect(comp);
+    inBus.connect(rev);
+    bus = ctx.createGain();
+    bus.connect(inBus);
+  } catch (e) {
+    ctx = null; // sin audio: la presentación sigue en silencio
+  }
+}
+
 function pianoNote(freq, t, vel, dur, out) {
   const g = ctx.createGain();
   const f = ctx.createBiquadFilter();
@@ -633,7 +707,7 @@ function pianoNote(freq, t, vel, dur, out) {
   g.gain.exponentialRampToValueAtTime(vel * 0.32, t + 0.35);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   g.connect(f).connect(out);
-  [[1, 1], [2, 0.42], [3, 0.16], [4, 0.09], [5, 0.035]].forEach(([k, a]) => {
+  return [[1, 1], [2, 0.42], [3, 0.16], [4, 0.09], [5, 0.035]].map(([k, a]) => {
     const o = ctx.createOscillator();
     const og = ctx.createGain();
     o.type = "sine";
@@ -643,48 +717,60 @@ function pianoNote(freq, t, vel, dur, out) {
     o.connect(og).connect(g);
     o.start(t);
     o.stop(t + dur + 0.05);
+    return o;
   });
 }
 
-function scheduleMusic(t0) {
-  const bus = ctx.createGain();
-  const rev = makeReverb(ctx);
-  const wet = ctx.createGain();
-  wet.gain.value = 0.32;
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -16;
-  comp.ratio.value = 3;
-  bus.connect(comp);
-  bus.connect(rev).connect(wet).connect(comp);
-  comp.connect(master);
+/* ---------- Reloj de la presentación ----------
+   t() = segundo de la presentación. En pausa se congela en `base`; al reproducir avanza
+   desde `base` con el reloj del audio (o el del navegador si no hay audio). */
+let started = false, paused = true, ended = false;
+let base = 0, ref = 0, raf = 0;
+const clock = () => (ctx ? ctx.currentTime : performance.now() / 1000);
+const t = () => (paused ? base : Math.min(DURATION, base + Math.max(0, clock() - ref)));
+const ctxAt = (x) => ref + (x - base); // instante de audio de un segundo de la presentación
 
-  const s16 = BAR / 16;
-  const order = [0, 1, 2, 3, 4, 2, 3, 4];
-  BARS.forEach((notes, b) => {
-    for (let i = 0; i < 16; i++) {
-      const idx = order[i % 8];
-      const t = t0 + b * BAR + i * s16;
-      const accent = i % 8 === 0 ? 1.25 : i % 4 === 0 ? 1.05 : 0.9;
-      const dur = idx === 0 ? 3.2 : idx === 1 ? 2.8 : 1.7;
-      const vel = (idx === 0 ? 0.2 : 0.13) * accent;
-      pianoNote(hz(notes[idx]), t, vel, dur, bus);
-    }
-  });
-  const tf = t0 + BARS.length * BAR;
-  FINAL.forEach((n, i) => pianoNote(hz(n), tf + i * 0.06, i < 2 ? 0.2 : 0.14, 6, bus));
-
-  // entrada suave y salida al final
-  master.gain.cancelScheduledValues(t0);
-  master.gain.setValueAtTime(0.0001, t0);
-  master.gain.exponentialRampToValueAtTime(muted ? 0.0001 : 0.9, t0 + 0.4);
-  master.gain.setValueAtTime(muted ? 0.0001 : 0.9, t0 + 38);
-  master.gain.exponentialRampToValueAtTime(0.0001, t0 + DURATION + 0.4);
-  return [bus];
+const AHEAD = 1.2; // se programan solo las notas de los próximos segundos
+function pump() {
+  if (!ctx || paused) return;
+  const x = t(), nowA = ctx.currentTime;
+  while (cursor < SCORE.length && SCORE[cursor].t < x + AHEAD) {
+    const n = SCORE[cursor++];
+    const at = ctxAt(n.t);
+    if (at < nowA - 0.05) continue;
+    voices.push({ oscs: pianoNote(n.f, Math.max(at, nowA), n.v, n.d, bus), end: at + n.d + 0.1 });
+  }
+  if (voices.length > 80) voices = voices.filter((v) => v.end > nowA);
 }
 
-/* ---------- Reloj y escenas ---------- */
-let start = null, raf = 0, running = false, nodes = [];
-const now = () => (ctx ? ctx.currentTime : performance.now() / 1000);
+// Corta lo que suena (al saltar) y abre un bus limpio para lo siguiente.
+function silenceVoices() {
+  if (!ctx) return;
+  const n = ctx.currentTime, old = bus;
+  old.gain.setTargetAtTime(0, n, 0.015);
+  setTimeout(() => old.disconnect(), 250);
+  voices.forEach((v) => v.oscs.forEach((o) => { try { o.stop(n + 0.12); } catch (e) {} }));
+  voices = [];
+  bus = ctx.createGain();
+  bus.connect(inBus);
+}
+
+// Entrada suave y salida al final (38 s → 40,4 s), recalculada al reanudar o saltar.
+function shapeEnvelope() {
+  const n = ctx.currentTime, g = env.gain, FS = 38, FE = DURATION + 0.4;
+  g.cancelScheduledValues(n);
+  g.setValueAtTime(Math.max(0.0001, g.value), n);
+  if (base < FS - 0.3) {
+    g.exponentialRampToValueAtTime(0.9, n + 0.3);
+    g.setValueAtTime(0.9, ctxAt(FS));
+    g.exponentialRampToValueAtTime(0.0001, ctxAt(FE));
+  } else {
+    g.linearRampToValueAtTime(Math.max(0.0001, 0.9 * (FE - base) / (FE - FS)), n + 0.15);
+    g.exponentialRampToValueAtTime(0.0001, Math.max(ctxAt(FE), n + 0.6));
+  }
+}
+
+/* ---------- Escenas ---------- */
 let lastSec = -1, lastScene = null;
 
 function setSeg(el, value, extra = "") {
@@ -703,7 +789,6 @@ const type = (el, text, lt, t0, t1) => {
 const range = (lt, a, b) => lt >= a && lt < b;
 const ramp = (lt, a, b) => Math.max(0, Math.min(1, (lt - a) / (b - a)));
 
-const S = Object.fromEntries(scenes.map((s) => [s.id, s]));
 const UPDATE = {
   s1(lt) {
     $("#lost").classList.toggle("blink", lt > 1.4 && lt < 4.5);
@@ -743,85 +828,161 @@ const UPDATE = {
   },
 };
 
-function frame() {
-  const t = Math.min(DURATION, now() - start);
-  const cur = scenes.find((s) => t >= +s.dataset.from && t < +s.dataset.to) || scenes[scenes.length - 1];
+const STARTS = scenes.map((s) => +s.dataset.from);
+const sceneAt = (x) => STARTS.reduce((i, s, k) => (x >= s ? k : i), 0);
+
+function render() {
+  const x = t();
+  const cur = scenes.find((s) => x >= +s.dataset.from && x < +s.dataset.to) || scenes[scenes.length - 1];
   if (cur !== lastScene) {
     scenes.forEach((s) => s.classList.toggle("on", s === cur));
     $("#ch-n").textContent = pad(scenes.indexOf(cur) + 1);
     $("#ch-t").textContent = cur.dataset.t;
     lastScene = cur;
   }
-  UPDATE[cur.id]?.(t - +cur.dataset.from);
-  $("#prog").style.width = `${(t / DURATION) * 100}%`;
-  const sec = Math.floor(t);
+  UPDATE[cur.id]?.(x - +cur.dataset.from);
+  $("#prog").style.width = `${(x / DURATION) * 100}%`;
+  const sec = Math.floor(x);
   if (sec !== lastSec) { setSeg($("#clock"), `00:${pad(sec)}`); lastSec = sec; }
-  if (t < DURATION) raf = requestAnimationFrame(frame);
-  else running = false;
+  return x;
 }
 
-function resetScenes() {
-  scenes.forEach((s) => s.classList.remove("on"));
-  lastScene = null; lastSec = -1;
-  ["#n-mail", "#n-wa"].forEach((s) => $(s).classList.remove("in"));
-  $("#form").classList.remove("done");
-  document.querySelector(".ev.is-chg").classList.remove("chg");
-}
-
-async function play() {
+function loop() {
   cancelAnimationFrame(raf);
-  try {
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();
-      master.connect(ctx.destination);
-    }
-    await ctx.resume();
-    nodes.forEach((n) => n.disconnect());
-    nodes = scheduleMusic(ctx.currentTime + 0.12);
-  } catch (e) {
-    ctx = null; // sin audio: la presentación sigue en silencio
+  const step = () => {
+    const x = render();
+    pump();
+    if (paused) return;
+    if (x >= DURATION) return finish();
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+setInterval(pump, 250); // mantiene la música programada aunque el navegador frene los fotogramas
+
+function ui() {
+  stage.classList.toggle("is-paused", started && paused);
+  $("#pz").textContent = ended ? "Fin · R para repetir" : "En pausa · espacio para seguir";
+  const b = $("#b-pause");
+  b.setAttribute("aria-label", paused ? "Reproducir" : "Pausar");
+  b.title = paused ? "Reproducir (espacio)" : "Pausa (espacio)";
+}
+
+function finish() {
+  cancelAnimationFrame(raf);
+  base = DURATION;
+  paused = true;
+  ended = true;
+  render();
+  ui();
+}
+
+/* ---------- Controles ---------- */
+function seek(x) {
+  if (!started) return;
+  base = Math.max(0, Math.min(DURATION, x));
+  ref = clock();
+  ended = false;
+  cursor = SCORE.findIndex((n) => n.t >= base - 1e-3);
+  if (cursor < 0) cursor = SCORE.length;
+  silenceVoices();
+  if (base >= DURATION) return finish();
+  if (paused) render();
+  else {
+    if (ctx) shapeEnvelope();
+    pump();
+    loop();
   }
-  resetScenes();
-  requestAnimationFrame(() => {
-    start = now() + (ctx ? 0.12 : 0);
-    running = true;
-    raf = requestAnimationFrame(frame);
-  });
+  ui();
+}
+
+async function restart() {
+  initAudio();
+  if (ctx) { try { await ctx.resume(); } catch (e) {} }
+  started = true;
+  paused = false;
   $("#gate").classList.add("hide");
+  $("#play").blur();
+  seek(0);
+}
+
+async function togglePause() {
+  if (!started) return restart();
+  if (!paused) {
+    base = t();
+    paused = true;
+    cancelAnimationFrame(raf);
+    if (ctx) ctx.suspend().catch(() => {});
+    render();
+    return ui();
+  }
+  if (ended || base >= DURATION) return restart();
+  const hadAudio = !!ctx;
+  initAudio();
+  if (ctx) { try { await ctx.resume(); } catch (e) {} }
+  if (!hadAudio && ctx) { // primera vez con sonido (p. ej. tras abrir con ?t=)
+    cursor = SCORE.findIndex((n) => n.t >= base - 1e-3);
+    if (cursor < 0) cursor = SCORE.length;
+  }
+  ref = clock();
+  paused = false;
+  if (ctx) shapeEnvelope();
+  pump();
+  loop();
+  ui();
+}
+
+function nextScene() {
+  const i = sceneAt(t());
+  seek(i + 1 < STARTS.length ? STARTS[i + 1] : DURATION);
+}
+function prevScene() {
+  const x = t(), i = sceneAt(x);
+  // como en un reproductor: si ya llevas un rato en la escena, vuelve a su inicio
+  seek(x - STARTS[i] > 1.2 || i === 0 ? STARTS[i] : STARTS[i - 1]);
 }
 
 function toggleMute() {
   muted = !muted;
   $("#b-mute").setAttribute("aria-pressed", String(muted));
   $("#b-mute span").textContent = muted ? "Silencio" : "Sonido";
-  if (ctx && master) {
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(muted ? 0.0001 : 0.9, ctx.currentTime, 0.05);
-    if (!muted) {
-      const end = start + DURATION;
-      master.gain.setValueAtTime(0.9, Math.max(ctx.currentTime + 0.2, end - 2));
-      master.gain.exponentialRampToValueAtTime(0.0001, end + 0.4);
-    }
-  }
+  if (ctx) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.04);
 }
 
 setSeg($("#clock"), "00:00");
-$("#play").addEventListener("click", play);
-$("#b-replay").addEventListener("click", play);
-$("#b-mute").addEventListener("click", toggleMute);
-addEventListener("keydown", (e) => {
-  if (e.key === " " && !$("#gate").classList.contains("hide")) { e.preventDefault(); play(); }
-  else if (e.key === "r" || e.key === "R") play();
-  else if (e.key === "m" || e.key === "M") toggleMute();
+const onClick = (id, fn) => $(id).addEventListener("click", (e) => { e.currentTarget.blur(); fn(); });
+onClick("#play", restart);
+onClick("#b-replay", restart);
+onClick("#b-mute", toggleMute);
+onClick("#b-pause", togglePause);
+onClick("#b-prev", prevScene);
+onClick("#b-next", nextScene);
+$("#track").addEventListener("click", (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  seek(((e.clientX - r.left) / r.width) * DURATION);
 });
-// ?t=12 para revisar una escena concreta (sin música)
+
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  const handled = () => e.preventDefault();
+  if (k === " " || k === "k" || k === "K" || k === "MediaPlayPause") { handled(); togglePause(); }
+  else if (!started) return;
+  else if (k === "ArrowRight" || k === "PageDown") { handled(); e.shiftKey ? seek(t() + 5) : nextScene(); }
+  else if (k === "ArrowLeft" || k === "PageUp") { handled(); e.shiftKey ? seek(t() - 5) : prevScene(); }
+  else if (k === "Home") { handled(); seek(0); }
+  else if (k === "End") { handled(); seek(DURATION); }
+  else if (k === "r" || k === "R") restart();
+  else if (k === "m" || k === "M") toggleMute();
+  else if (/^[1-8]$/.test(k)) seek(STARTS[+k - 1]);
+});
+
+// ?t=12 abre la presentación en pausa en ese segundo (para revisar una escena)
 const q = new URLSearchParams(location.search).get("t");
 if (q !== null) {
+  started = true;
   $("#gate").classList.add("hide");
-  start = now() - Number(q);
-  frame();
-  cancelAnimationFrame(raf);
+  seek(Number(q) || 0);
 }
 </script>
 </body>
