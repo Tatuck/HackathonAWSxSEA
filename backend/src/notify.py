@@ -421,8 +421,8 @@ def send_announcement(event: dict, signups: list, ann_type: str, message: str) -
     sent = 0
     for signup in signups or []:
         email = (signup or {}).get("email")
-        channels = (signup or {}).get("channels") or []
-        if not email or "email" not in channels:
+        # Los avisos van siempre por correo (PLAN 10): se ignora "channels".
+        if not email:
             continue
         try:
             subject, body_html, body_text = _announcement_bodies(event, signup, ann_type, message)
@@ -441,6 +441,46 @@ def send_announcement(event: dict, signups: list, ann_type: str, message: str) -
         except Exception as exc:  # noqa: BLE001  (sandbox SES, email no verificado...)
             print(f"[notify] fallo enviando aviso a {email}: {exc}")
     return sent
+
+
+def send_verification_code(email: str, code: str, university: str) -> bool:
+    """Envía el código de verificación del correo universitario. False si falla."""
+    sender = _sender()
+    if not sender or not email:
+        return False
+    try:
+        uni = UNIVERSITY_NAMES.get(university, university or "tu universidad")
+        subject = f"Tu código de verificación SEA: {code}"
+        body_html = (
+            f'<p style="margin:0 0 12px 0;">Usa este código para verificar tu correo de '
+            f'<strong>{_esc(uni)}</strong> en SEA Avisos:</p>'
+            f'<p style="margin:20px 0;text-align:center;">'
+            f'<span style="display:inline-block;font-size:36px;font-weight:800;letter-spacing:8px;'
+            f'color:{INK};background:#FFF4E0;border:2px solid {ORANGE};border-radius:10px;'
+            f'padding:14px 24px;font-family:Menlo,Consolas,monospace;">{_esc(code)}</span></p>'
+            f'<p style="margin:0 0 8px 0;">El código caduca en <strong>10 minutos</strong>.</p>'
+            f'<p style="margin:0;color:#6B7280;font-size:13px;">Si no lo has pedido tú, ignora este correo.</p>'
+        )
+        body_text = (
+            f"Tu código de verificación SEA ({uni}): {code}\n\n"
+            "Caduca en 10 minutos. Si no lo has pedido tú, ignora este correo."
+        )
+        _client().send_email(
+            Source=sender,
+            Destination={"ToAddresses": [email]},
+            Message={
+                "Subject": {"Data": subject, "Charset": "UTF-8"},
+                "Body": {
+                    "Html": {"Data": _html_layout("Verifica tu correo universitario", body_html),
+                             "Charset": "UTF-8"},
+                    "Text": {"Data": body_text, "Charset": "UTF-8"},
+                },
+            },
+        )
+        return True
+    except Exception as exc:  # noqa: BLE001  (sandbox SES, email no verificado...)
+        print(f"[notify] fallo enviando código a {email}: {exc}")
+        return False
 
 
 def whatsapp_text(event: dict, ann_type: str, message: str) -> str:

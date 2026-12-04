@@ -234,3 +234,43 @@ Cada brief empieza igual: **"Lee PLAN.md, sobre todo las secciones 3 (contrato) 
 - [ ] URL de la web funcionando y abierta en el portátil de la demo
 - [ ] Correos de prueba verificados en SES y móvil a mano
 - [ ] Entrega hecha en la plataforma (repo + demo)
+
+---
+
+## 10. Ampliación: usuario con sesión simulada y verificación (19:20)
+
+Decisiones: selector de perfiles demo (sin contraseña), verificación del correo universitario con código real por SES (si falla el envío o estamos en mock, el código se muestra en pantalla), avisos **siempre por correo** (se quita la casilla de canales), WhatsApp solo como grupo del evento visible **tras inscribirse**, teléfono guardado como "listo para WhatsApp Business API".
+
+### 10.1 Backend (nuevas rutas)
+
+| Método y ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `POST /verify/start` | `{email, university}` | `{"ok": true, "emailSent": true\|false, "devCode": "123456"}` (`devCode` solo si `emailSent` es false) |
+| `POST /verify/confirm` | `{email, code}` | `{"verified": true}` o 400 `{"error": "Código incorrecto o caducado"}` |
+
+DynamoDB: `PK = USER#<email>`, `SK = VERIFY`, campos `code, expiresAt (epoch s, +10 min), attempts`. Al confirmar: `SK = PROFILE` con `email, university, verifiedAt`.
+`POST /events/{id}/signups`: `channels` deja de ser obligatorio; el servidor guarda siempre `["email"]`.
+`notify.py`: nueva `send_verification_code(email: str, code: str, university: str) -> bool`.
+
+### 10.2 Front: `frontend/js/session.js`
+
+```js
+export const DEMO_PROFILES   // [{id, name, university, role: "student"|"organizer", club?, uniEmail, phone}]
+export function getUser()    // usuario actual o null: {id, name, university, role, club, uniEmail, uniEmailVerified, phone, signedUpEvents: [eventId]}
+export function login(id)    // carga el perfil (con los cambios guardados) y lo marca como actual
+export function logout()
+export function updateUser(patch)   // guarda en localStorage y avisa a los oyentes
+export function onUserChange(cb)    // cb(user) cada vez que cambia
+export const UNI_DOMAINS     // {uc3m: ["alumnos.uc3m.es","uc3m.es"], upm: ["alumnos.upm.es","upm.es"], icade: ["alu.comillas.edu","comillas.edu"], ucjc: ["ucjc.edu"], ucm: ["ucm.es"], uem: ["universidadeuropea.es"], cunef: ["cunef.edu"]}
+export function isUniEmail(email, university) // true si el dominio encaja
+```
+Al importarse, `session.js` pinta en la barra superior (`.nav-links`) un enlace "Mi perfil" y el avatar / "Entrar como…" con un desplegable de perfiles. Perfiles demo: Lucía Martín (UPM), Javier Ortega (CUNEF), Marta Ruiz (ICADE), y Clara Vidal (organizadora, CUNEF Entrepreneurship Club).
+`api.js` añade `verifyStart(email, university)` y `verifyConfirm(email, code)`.
+
+### 10.3 Dueños
+
+| Archivos | Dueño |
+|---|---|
+| `backend/src/app.py`, `db.py`, `notify.py` | Agente 1 |
+| `frontend/js/session.js`, `frontend/perfil.html`, `frontend/js/perfil.js`, `frontend/js/api.js`, `frontend/js/mock.js`, `frontend/css/styles.css`, y solo la etiqueta `<script>` de `session.js` en `index.html` y `admin.html` | Agente 2 |
+| `frontend/event.html`, `frontend/js/public.js`, `frontend/js/admin.js`, `frontend/css/event-extra.css` (nuevo) | Agente 3 |

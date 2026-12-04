@@ -6,7 +6,9 @@ y, de forma opcional, de ai.py.
 import base64
 import json
 import re
+import secrets
 import sys
+import time
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -42,16 +44,45 @@ if __name__ == "__main__":
     def _put_announcement(event_id, ann):
         _STORE["anns"].setdefault(event_id, []).append(dict(ann))
 
+    _STORE["verify"] = {}
+    _STORE["profiles"] = {}
+
+    def _put_verification(email, code, expires_at, university=""):
+        _STORE["verify"][email] = {"code": code, "expiresAt": int(expires_at), "attempts": 0,
+                                   "university": university}
+
+    def _get_verification(email):
+        v = _STORE["verify"].get(email)
+        return dict(v) if v else None
+
+    def _increment_verify_attempts(email):
+        _STORE["verify"][email]["attempts"] += 1
+        return _STORE["verify"][email]["attempts"]
+
+    def _delete_verification(email):
+        _STORE["verify"].pop(email, None)
+
+    def _put_profile(email, university):
+        p = {"email": email, "university": university, "verifiedAt": "now"}
+        _STORE["profiles"][email] = p
+        return p
+
     for _n, _f in [("list_events", _list_events), ("get_event", _get_event),
                    ("put_event", _put_event), ("list_signups", _list_signups),
                    ("put_signup", _put_signup), ("list_announcements", _list_announcements),
-                   ("put_announcement", _put_announcement)]:
+                   ("put_announcement", _put_announcement),
+                   ("put_verification", _put_verification),
+                   ("get_verification", _get_verification),
+                   ("increment_verify_attempts", _increment_verify_attempts),
+                   ("delete_verification", _delete_verification),
+                   ("put_profile", _put_profile)]:
         setattr(_fake_db, _n, _f)
 
     _fake_notify = types.ModuleType("notify")
     _fake_notify.send_signup_confirmation = lambda event, signup: True
     _fake_notify.send_announcement = lambda event, signups, t, m: sum(
-        1 for s in signups if "email" in (s.get("channels") or []))
+        1 for s in signups if s.get("email"))
+    _fake_notify.send_verification_code = lambda email, code, uni: False  # fuerza devCode
     _fake_notify.whatsapp_text = lambda event, t, m: f"[{t}] {event.get('title')}: {m}"
 
     sys.modules["db"] = _fake_db
@@ -71,6 +102,8 @@ except Exception:  # ImportError o fallo al cargar boto3/config
 UNIVERSITY_IDS = {"uc3m", "upm", "icade", "ucjc", "ucm", "uem", "cunef"}
 CHANNELS = {"email", "whatsapp"}
 ANN_TYPES = {"info", "change", "reminder"}
+VERIFY_TTL = 600  # 10 minutos
+VERIFY_MAX_ATTEMPTS = 5
 EVENT_FIELDS = ["id", "title", "club", "university", "date", "location",
                 "description", "whatsappGroupUrl", "createdAt"]
 
@@ -217,21 +250,15 @@ def create_signup(req, event_id):
         raise HttpError(400, "Email no válido")
     if uni not in UNIVERSITY_IDS:
         raise HttpError(400, "Universidad no válida")
-    channels = data.get("channels")
-    if channels is None:
-        channels = ["email"]
-    if not isinstance(channels, list) or not set(channels) <= CHANNELS:
-        raise HttpError(400, "Canales no válidos (email, whatsapp)")
+    # PLAN 10: los avisos van siempre por correo; "channels" se ignora si llega.
     signup = {"name": name, "email": email, "university": uni,
-              "channels": list(dict.fromkeys(channels)), "createdAt": _now()}
+              "channels": ["email"], "createdAt": _now()}
     db.put_signup(event_id, signup)
-    email_sent = False
-    if "email" in signup["channels"]:
-        try:
-            email_sent = bool(notify.send_signup_confirmation(ev, signup))
-        except Exception as e:  # sandbox de SES, etc.
-            print(f"[notify] error confirmación: {e!r}")
-            email_sent = False
+    try:
+        email_sent = bool(notify.send_signup_confirmation(ev, signup))
+    except Exception as e:  # sandbox de SES, etc.
+        print(f"[notify] error confirmación: {e!r}")
+        email_sent = False
     return 200, {"ok": True, "whatsappGroupUrl": ev.get("whatsappGroupUrl", ""),
                  "emailSent": email_sent}
 
@@ -287,6 +314,48 @@ def remind(req, event_id):
     return _announce(ev, "reminder", message)
 
 
+def verify_start(req):
+    data = req["body"]
+    email = _str(data, "email").lower()
+    uni = _str(data, "university")
+    if "@" not in email:
+        raise HttpError(400, "Email no válido")
+    if uni not in UNIVERSITY_IDS:
+        raise HttpError(400, "Universidad no válida")
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    db.put_verification(email, code, int(time.time()) + VERIFY_TTL, uni)
+    try:
+        sent = bool(notify.send_verification_code(email, code, uni))
+    except Exception as e:
+        print(f"[notify] error código: {e!r}")
+        sent = False
+    body = {"ok": True, "emailSent": sent}
+    if not sent:
+        body["devCode"] = code
+    return 200, body
+
+
+def verify_confirm(req):
+    data = req["body"]
+    email = _str(data, "email").lower()
+    code = _str(data, "code") or str(data.get("code") or "").strip()
+    bad = HttpError(400, "Código incorrecto o caducado")
+    if "@" not in email or not code:
+        raise bad
+    v = db.get_verification(email)
+    if not v or int(v.get("expiresAt", 0)) < time.time():
+        raise bad
+    if int(v.get("attempts", 0)) >= VERIFY_MAX_ATTEMPTS:
+        raise bad
+    if not secrets.compare_digest(str(v.get("code", "")), code):
+        db.increment_verify_attempts(email)
+        raise bad
+    uni = _str(data, "university")
+    db.put_profile(email, uni if uni in UNIVERSITY_IDS else (v.get("university") or ""))
+    db.delete_verification(email)
+    return 200, {"verified": True}
+
+
 def ai_draft(req):
     if ai is None:
         raise HttpError(501, "IA no disponible")
@@ -311,6 +380,8 @@ ROUTES = [
     ("POST", re.compile(r"^/events/([^/]+)/announcements$"), create_announcement),
     ("POST", re.compile(r"^/events/([^/]+)/remind$"), remind),
     ("POST", re.compile(r"^/ai/draft$"), ai_draft),
+    ("POST", re.compile(r"^/verify/start$"), verify_start),
+    ("POST", re.compile(r"^/verify/confirm$"), verify_confirm),
 ]
 
 
@@ -388,5 +459,33 @@ if __name__ == "__main__":
     s, _ = call("POST", "/ai/draft", {"eventId": eid, "note": "cambio"})
     print(f"   /ai/draft -> {s} (501 si ai.py no está listo)")
     s, _ = call("GET", "/nada"); expect(s, 404)
+    # signup sin channels y con channels antiguos -> siempre ["email"]
+    s, _ = call("POST", f"/events/{eid}/signups", {"name": "C", "email": "C@UC3M.ES",
+                                                   "university": "uc3m"}); expect(s, 200)
+    s, _ = call("POST", f"/events/{eid}/signups", {"name": "D", "email": "d@ucm.es",
+                                                   "university": "ucm",
+                                                   "channels": ["whatsapp"]}); expect(s, 200)
+    s, b = call("GET", f"/events/{eid}/signups", query="code=demo")
+    expect(sorted(x["email"] for x in b["signups"]), ["ana@upm.es", "c@uc3m.es", "d@ucm.es"])
+    expect({tuple(x["channels"]) for x in b["signups"]}, {("email",)})
+    # verificación
+    s, _ = call("POST", "/verify/start", {"email": "x", "university": "upm"}); expect(s, 400)
+    s, _ = call("POST", "/verify/start", {"email": "a@b.es", "university": "mit"}); expect(s, 400)
+    s, b = call("POST", "/verify/start", {"email": "Lucia@Alumnos.UPM.es", "university": "upm"})
+    expect(s, 200); expect(b["emailSent"], False); expect(len(b.get("devCode", "")), 6)
+    code = b["devCode"]
+    wrong = "000000" if code != "000000" else "111111"
+    s, b = call("POST", "/verify/confirm", {"email": "lucia@alumnos.upm.es", "code": wrong})
+    expect(s, 400); expect(b["error"], "Código incorrecto o caducado")
+    s, b = call("POST", "/verify/confirm", {"email": "LUCIA@alumnos.upm.es", "code": code})
+    expect(s, 200); expect(b, {"verified": True})
+    s, _ = call("POST", "/verify/confirm", {"email": "lucia@alumnos.upm.es", "code": code})
+    expect(s, 400)  # ya consumido
+    s, b = call("POST", "/verify/start", {"email": "m@ucm.es", "university": "ucm"})
+    code = b["devCode"]
+    for _ in range(5):
+        call("POST", "/verify/confirm", {"email": "m@ucm.es", "code": wrong})
+    s, _ = call("POST", "/verify/confirm", {"email": "m@ucm.es", "code": code})
+    expect(s, 400)  # bloqueado tras 5 intentos
     print("OK" if ok else "HAY FALLOS")
     sys.exit(0 if ok else 1)
