@@ -93,6 +93,14 @@ E4=$(create_event \
   "https://chat.whatsapp.com/EjemploSEA4")
 echo "Evento ICADE: $E4"
 
+E5=$(create_event \
+  "Taller de robótica: tu primer robot con ROS 2" \
+  "Club de Robótica ICAI" "icade" 4 \
+  "ICAI, Alberto Aguilera 25, laboratorio de robótica" \
+  "Montamos y programamos un robot móvil con ROS 2 y una Raspberry Pi. Plazas limitadas por kits; abierto a todas las universidades." \
+  "https://chat.whatsapp.com/EjemploSEA5")
+echo "Evento ICAI:  $E5"
+
 echo "Creando inscripciones ..."
 signup "$E1" "Lucía Martín"     "lucia.martin@example.com"     "uc3m"
 signup "$E1" "Pablo García"     "pablo.garcia@example.com"     "upm"
@@ -105,6 +113,9 @@ signup "$E3" "Alejandro Díaz"   "alejandro.diaz@example.com"   "ucjc"
 signup "$E3" "Elena Moreno"     "elena.moreno@example.com"     "uc3m"
 signup "$E4" "Andrés Navarro"   "andres.navarro@example.com"   "icade"
 signup "$E4" "Irene Gil"        "irene.gil@example.com"        "cunef"
+signup "$E5" "Hugo Prieto"      "hugo.prieto@example.com"      "upm"
+signup "$E5" "Nerea Castillo"   "nerea.castillo@example.com"   "uc3m"
+signup "$E5" "Iván Ramos"       "ivan.ramos@example.com"       "icade"
 
 cat <<EOF
 
@@ -115,5 +126,6 @@ Evento UC3M:    ${E1}  (3 inscripciones)
 Evento CUNEF:   ${E2}  (3 inscripciones)
 Evento UPM:     ${E3}  (3 inscripciones)
 Evento ICADE:   ${E4}  (2 inscripciones)
+Evento ICAI:    ${E5}  (3 inscripciones)
 Código admin:   demo
 EOF

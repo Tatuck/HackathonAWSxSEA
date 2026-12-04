@@ -64,6 +64,15 @@ export function signup(id, data) {
   });
 }
 
+/**
+ * Eventos en los que está inscrito un correo. Con MOCK lo sabe el mock; la API real
+ * no lo expone (contrato 3.3), así que devuelve null y se confía en el perfil.
+ */
+export async function mySignedUpEventIds(email) {
+  if (MOCK) return mock.signedUpEventIds(email);
+  return null;
+}
+
 export function listSignups(id, code) {
   if (MOCK) return mock.listSignups(id, code);
   const query = `?code=${encodeURIComponent(code ?? "")}`;

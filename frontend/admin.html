@@ -6,249 +6,13 @@
     <title>Panel de organizadores — SEA Avisos</title>
     <meta
       name="description"
-      content="Crea eventos abiertos a las siete universidades de SEA, consulta los inscritos por campus y envía avisos por correo y WhatsApp."
+      content="Panel privado para organizadores de clubs SEA: crea eventos, gestiona inscritos y asistencia, y envía avisos por correo y WhatsApp."
     />
+    <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#ff9900" />
     <link rel="stylesheet" href="./css/styles.css" />
     <link rel="stylesheet" href="css/world.css" />
     <link rel="stylesheet" href="css/page-admin.css" />
-    <style>
-      .skip-link {
-        position: absolute;
-        left: 16px;
-        top: -64px;
-        z-index: 100;
-        padding: 10px 16px;
-        border-radius: var(--radius-sm);
-        background: var(--ink);
-        color: #ffffff;
-        font-family: var(--font-mono);
-        font-size: 0.875rem;
-        font-weight: 700;
-        text-decoration: none;
-        transition: top var(--dur-fast) var(--ease);
-      }
-
-      .skip-link:focus {
-        top: 12px;
-        color: #ffffff;
-      }
-
-      [data-enter] {
-        animation: hero-enter 340ms var(--ease) both;
-      }
-
-      @keyframes hero-enter {
-        from {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .admin-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      .summary-strip {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 12px;
-      }
-
-      .metric-box {
-        padding: 14px 16px;
-        border-radius: var(--radius-sm);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-
-      .metric-label {
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: var(--ink-muted);
-      }
-
-      .metric-value {
-        font-family: var(--font-mono);
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.15;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .channel-list {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-
-      .channel-tag {
-        display: inline-flex;
-        align-items: center;
-        padding: 2px 8px;
-        border-radius: var(--radius-pill);
-        border: 1px solid var(--border-strong);
-        background: var(--surface);
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--ink);
-      }
-
-      .ai-box {
-        padding: 16px;
-        border-radius: var(--radius-md);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .ai-row {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      @media (min-width: 640px) {
-        .ai-row {
-          flex-direction: row;
-          align-items: stretch;
-        }
-
-        .ai-row .input {
-          flex: 1 1 auto;
-        }
-      }
-
-      .result-box {
-        padding: 18px;
-        border-radius: var(--radius-md);
-        background: var(--success-soft);
-        border: 1px solid var(--success-border);
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-
-      .result-title {
-        margin: 0;
-        font-family: var(--font-mono);
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--success);
-      }
-
-      .whatsapp-preview {
-        margin: 0;
-        padding: 14px;
-        border-radius: var(--radius-sm);
-        background: var(--bg);
-        border: 1px solid var(--border);
-        font-family: var(--font-sans);
-        font-size: 0.9rem;
-        line-height: 1.5;
-        color: var(--ink);
-        white-space: pre-wrap;
-        word-break: break-word;
-      }
-
-      .announcement-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        font-size: 0.8rem;
-        color: var(--ink-muted);
-      }
-
-      .announcement-body {
-        margin: 0;
-        white-space: pre-wrap;
-        color: var(--ink);
-      }
-
-      .toast a {
-        color: #ffffff;
-        font-weight: 700;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-
-      .toast a:hover {
-        color: var(--accent-soft);
-      }
-
-      .qr-modal-title-group {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-      }
-
-      .qr-modal-title-group h2 {
-        font-size: 1.15rem;
-        line-height: 1.25;
-        word-break: break-word;
-      }
-
-      .qr-fallback {
-        width: 240px;
-        min-height: 160px;
-        padding: 18px 14px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border-radius: var(--radius-sm);
-        background: var(--surface);
-        border: 1px dashed var(--border-strong);
-        color: var(--ink-muted);
-        font-size: 0.85rem;
-        line-height: 1.45;
-      }
-
-      .qr-fallback strong {
-        color: var(--ink);
-        font-family: var(--font-mono);
-        font-size: 0.82rem;
-      }
-
-      .qr-live-header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      .qr-live-count {
-        font-family: var(--font-mono);
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: var(--ink);
-        font-variant-numeric: tabular-nums;
-      }
-
-      .qr-live-subtitle {
-        font-size: 0.8rem;
-        color: var(--ink-muted);
-      }
-    </style>
   </head>
   <body>
     <a class="skip-link" href="#main">Saltar al contenido principal</a>
@@ -264,369 +28,368 @@
     </header>
 
     <main id="main">
-      <section class="page-hero" data-enter>
-        <div class="container admin-hero-grid">
-          <div>
-            <h1>Panel de organizadores</h1>
-            <p class="page-hero-subtitle">
-              Publica eventos abiertos a las siete universidades, revisa los inscritos por campus y
-              envía avisos por correo con el texto listo para reenviar al grupo de WhatsApp.
+      <!-- Cargando sesión -->
+      <section id="boot" class="section" aria-busy="true">
+        <div class="container"><p class="text-muted">Comprobando tu sesión…</p></div>
+      </section>
+
+      <!-- Acceso restringido: solo organizadores -->
+      <section id="gate" class="section gate hidden" aria-labelledby="gate-title">
+        <div class="container gate-grid">
+          <div class="gate-copy" data-enter>
+            <span class="gate-lock" aria-hidden="true"></span>
+            <p class="page-hero-eyebrow">Acceso restringido</p>
+            <h1 id="gate-title">Este panel es solo para organizadores de club</h1>
+            <p id="gate-reason" class="page-hero-subtitle">
+              Entra con un perfil de organizador para crear eventos, ver inscritos y enviar avisos.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn-secondary" href="./index.html">Volver a los eventos</a>
+            </div>
+          </div>
+          <div class="card gate-card">
+            <h2 class="gate-card-title">Perfiles de organizador (demo)</h2>
+            <div id="gate-profiles" class="gate-profiles"></div>
+            <p class="field-hint">
+              Demo sin contraseña. En producción el rol vendrá de Cognito y lo validará la API.
             </p>
           </div>
-          <ul class="admin-hero-steps">
-            <li><a href="#heading-create">Crea el evento con tu código de organizador</a></li>
-            <li><a href="#heading-manage">Carga los inscritos con ese código</a></li>
-            <li>Envía avisos y recordatorios a quien se apuntó</li>
-          </ul>
         </div>
       </section>
 
-      <!-- Sección 1 · Crear evento -->
-      <section class="section" aria-labelledby="heading-create">
-        <div class="container">
-          <div class="section-header">
-            <h2 id="heading-create">Crear evento</h2>
-            <span class="text-muted">Se publica al momento en el tablón de SEA</span>
-          </div>
-
-          <div class="card">
-            <form id="create-event-form" class="form-grid" novalidate>
-              <div class="field">
-                <label for="ev-title">Título del evento</label>
-                <input
-                  id="ev-title"
-                  name="title"
-                  type="text"
-                  class="input"
-                  required
-                  maxlength="120"
-                  placeholder="Ej. Taller de despliegue Serverless en AWS"
-                />
-              </div>
-
-              <div class="field">
-                <label for="ev-club">Club organizador</label>
-                <input
-                  id="ev-club"
-                  name="club"
-                  type="text"
-                  class="input"
-                  required
-                  maxlength="80"
-                  placeholder="Ej. UC3M Start &amp; Cloud Club"
-                />
-              </div>
-
-              <div class="field">
-                <label for="ev-university">Universidad anfitriona</label>
-                <select id="ev-university" name="university" class="select" required>
-                  <option value="">Selecciona una universidad</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="ev-date">Fecha y hora</label>
-                <input id="ev-date" name="date" type="datetime-local" class="input" required />
-              </div>
-
-              <div class="field">
-                <label for="ev-location">Lugar</label>
-                <input
-                  id="ev-location"
-                  name="location"
-                  type="text"
-                  class="input"
-                  required
-                  maxlength="140"
-                  placeholder="Ej. Campus Leganés · Lab 2.1.C04"
-                />
-              </div>
-
-              <div class="field">
-                <label for="ev-whatsapp">Enlace al grupo de WhatsApp</label>
-                <input
-                  id="ev-whatsapp"
-                  name="whatsappGroupUrl"
-                  type="url"
-                  class="input"
-                  placeholder="https://chat.whatsapp.com/..."
-                />
-                <span class="field-hint">
-                  Opcional. Se mostrará a cada asistente tras confirmar su inscripción.
-                </span>
-              </div>
-
-              <div class="field field-full">
-                <label for="ev-description">Descripción</label>
-                <textarea
-                  id="ev-description"
-                  name="description"
-                  class="textarea"
-                  placeholder="Qué se hará en la sesión, requisitos previos o a quién está abierta."
-                ></textarea>
-              </div>
-
-              <div class="field">
-                <label for="ev-admin-code">Código de organizador</label>
-                <input
-                  id="ev-admin-code"
-                  name="adminCode"
-                  type="text"
-                  class="input"
-                  required
-                  autocomplete="off"
-                  placeholder="Ej. demo"
-                />
-                <span class="field-hint">
-                  Lo necesitarás para ver inscritos y enviar avisos. En los eventos precargados de
-                  la demo es <strong class="mono">demo</strong>.
-                </span>
-              </div>
-
-              <div class="field field-full">
-                <p id="create-form-error" class="field-error hidden" role="alert"></p>
-                <div class="btn-row">
-                  <button type="submit" id="create-submit-btn" class="btn btn-primary">
-                    Crear evento
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- Sección 2 · Gestionar evento -->
-      <section class="section" aria-labelledby="heading-manage">
-        <div class="container admin-stack">
-          <div class="section-header">
-            <h2 id="heading-manage">Gestionar evento</h2>
-            <span class="text-muted">Consulta inscritos y distribución por universidad</span>
-          </div>
-
-          <div class="card">
-            <form id="load-event-form" class="form-grid" novalidate>
-              <div class="field">
-                <label for="manage-event-select">Evento</label>
-                <select id="manage-event-select" name="eventId" class="select" required>
-                  <option value="">Cargando eventos...</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="manage-admin-code">Código de organizador</label>
-                <input
-                  id="manage-admin-code"
-                  name="adminCode"
-                  type="password"
-                  class="input"
-                  required
-                  autocomplete="off"
-                  placeholder="Introduce el código"
-                />
-                <span class="field-hint">
-                  En los eventos precargados de la demo el código es <strong class="mono">demo</strong>.
-                </span>
-                <span id="manage-code-error" class="field-error hidden" role="alert"></span>
-              </div>
-
-              <div class="field field-full">
-                <div class="btn-row">
-                  <button type="submit" id="load-signups-btn" class="btn btn-primary">
-                    Cargar inscritos
-                  </button>
-                  <button type="button" id="refresh-events-btn" class="btn btn-secondary">
-                    Actualizar lista
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          <div id="managed-event-panel" class="admin-stack hidden">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div id="managed-uni-chip"></div>
-                  <h3 id="managed-event-title" class="card-title" style="margin-top: 8px"></h3>
-                  <div id="managed-event-meta" class="card-meta" style="margin-top: 6px"></div>
-                </div>
-                <div class="btn-row">
-                  <button type="button" id="show-qr-btn" class="btn btn-secondary btn-sm">
-                    Mostrar QR del evento
-                  </button>
-                  <a
-                    id="public-event-link"
-                    class="btn btn-secondary btn-sm"
-                    href="./event.html"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    Abrir página pública
-                  </a>
-                </div>
-              </div>
-
-              <div class="summary-strip blk blk-ink scoreboard" aria-label="Resumen de inscripciones">
-                <div class="metric-box">
-                  <span id="metric-total" class="metric-value">0</span>
-                  <span class="seg-label">Total inscritos</span>
-                </div>
-                <div class="metric-box">
-                  <span id="metric-email" class="metric-value">0</span>
-                  <span class="seg-label">Con aviso por correo</span>
-                </div>
-                <div class="metric-box">
-                  <span id="metric-unis" class="metric-value">0</span>
-                  <span class="seg-label">Universidades</span>
-                </div>
-              </div>
+      <!-- Panel del organizador -->
+      <div id="panel" class="hidden">
+        <section class="page-hero org-hero" data-enter>
+          <div class="container org-hero-grid">
+            <div class="org-identity">
+              <p class="page-hero-eyebrow">Panel de organización</p>
+              <h1 id="org-club">Tu club</h1>
+              <div id="org-meta" class="org-meta"></div>
             </div>
-
-            <div class="card">
-              <h3>Inscritos por universidad</h3>
-              <div id="uni-bar-chart" class="bar-chart" aria-label="Gráfico de inscritos por universidad"></div>
-              <div id="uni-bar-empty" class="empty-state hidden">
-                Todavía no hay inscritos en este evento. Comparte la página pública para recibir las
-                primeras inscripciones.
-              </div>
+            <div class="org-hero-actions btn-row">
+              <button type="button" id="new-event-btn" class="btn btn-primary">+ Nuevo evento</button>
+              <a class="btn btn-secondary" href="./perfil.html">Mi perfil</a>
             </div>
-
-            <div class="card">
-              <h3>Lista de inscritos</h3>
-              <div id="signups-table-wrap" class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Nombre</th>
-                      <th scope="col">Correo</th>
-                      <th scope="col">Universidad</th>
-                      <th scope="col">Canales</th>
-                      <th scope="col">Fecha</th>
-                    </tr>
-                  </thead>
-                  <tbody id="signups-tbody"></tbody>
-                </table>
+          </div>
+          <div class="container">
+            <div class="summary-strip blk blk-ink scoreboard" aria-label="Resumen de tu club">
+              <div class="metric-box">
+                <span id="kpi-upcoming" class="metric-value">0</span>
+                <span class="seg-label">Eventos próximos</span>
               </div>
-              <div id="signups-empty" class="empty-state hidden">
-                Aún no hay personas inscritas en este evento.
+              <div class="metric-box">
+                <span id="kpi-signups" class="metric-value">0</span>
+                <span class="seg-label">Inscritos en total</span>
+              </div>
+              <div class="metric-box">
+                <span id="kpi-unis" class="metric-value">0</span>
+                <span class="seg-label">Universidades alcanzadas</span>
+              </div>
+              <div class="metric-box">
+                <span id="kpi-anns" class="metric-value">0</span>
+                <span class="seg-label">Avisos enviados</span>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Sección 3 · Enviar aviso -->
-      <section id="announce-section" class="section hidden" aria-labelledby="heading-announce">
-        <div class="container admin-stack">
-          <div class="section-header">
-            <h2 id="heading-announce">Enviar aviso</h2>
-            <span id="announce-target-label" class="text-muted"></span>
-          </div>
+        <section class="section" aria-label="Espacio de trabajo">
+          <div class="container org-layout">
+            <!-- Columna: mis eventos -->
+            <aside class="org-aside" aria-labelledby="mine-title">
+              <div class="aside-head">
+                <h2 id="mine-title">Mis eventos</h2>
+                <button type="button" id="refresh-btn" class="btn btn-secondary btn-sm" title="Actualizar">
+                  Actualizar
+                </button>
+              </div>
+              <div class="seg-tabs" role="tablist" aria-label="Filtrar eventos">
+                <button type="button" role="tab" class="seg-tab" data-when="upcoming" aria-selected="true">
+                  Próximos <span id="count-upcoming" class="seg-tab-count">0</span>
+                </button>
+                <button type="button" role="tab" class="seg-tab" data-when="past" aria-selected="false">
+                  Pasados <span id="count-past" class="seg-tab-count">0</span>
+                </button>
+              </div>
+              <label class="sr-only" for="mine-search">Buscar en mis eventos</label>
+              <input id="mine-search" type="search" class="input input-sm" placeholder="Buscar por título o lugar" />
+              <ul id="mine-list" class="mine-list" aria-live="polite"></ul>
+              <p id="mine-empty" class="empty-state hidden"></p>
+            </aside>
 
-          <div class="grid">
-            <div class="card">
-              <!-- Bloque opcional de redacción con IA -->
-              <div id="ai-draft-block" class="ai-box">
-                <h3>Redactar con IA</h3>
-                <div id="ai-draft-controls">
+            <!-- Columna: espacio de trabajo -->
+            <div class="org-work">
+              <!-- Sin evento seleccionado -->
+              <div id="ws-empty" class="card ws-empty">
+                <h2>Elige un evento o crea uno nuevo</h2>
+                <p class="text-muted">
+                  Desde aquí gestionas inscritos, asistencia, avisos y la difusión de cada evento de tu club.
+                </p>
+                <button type="button" class="btn btn-primary" data-action="new">+ Nuevo evento</button>
+              </div>
+
+              <!-- Crear / duplicar evento -->
+              <div id="ws-create" class="card hidden">
+                <div class="card-header">
+                  <div>
+                    <h2 id="create-title" class="ws-title">Nuevo evento</h2>
+                    <p class="text-muted ws-sub">Se publica al momento en el tablón de SEA para las siete universidades.</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="close-create">Cancelar</button>
+                </div>
+
+                <form id="create-form" class="form-grid" novalidate>
+                  <div class="field field-full">
+                    <label for="ev-title">Título del evento</label>
+                    <input id="ev-title" name="title" type="text" class="input" required maxlength="120"
+                      placeholder="Ej. Taller de robótica con ROS 2" />
+                  </div>
+
                   <div class="field">
-                    <label for="ai-note-input">Nota rápida</label>
-                    <div class="ai-row">
-                      <input
-                        id="ai-note-input"
-                        type="text"
-                        class="input"
-                        placeholder="Ej. Cambiamos al aula 2.1B por aforo"
-                      />
-                      <button type="button" id="ai-draft-btn" class="btn btn-ai">
-                        Redactar con IA
-                      </button>
+                    <span class="field-label" id="ev-club-label">Club organizador</span>
+                    <div class="locked-field" aria-labelledby="ev-club-label">
+                      <span id="ev-club" class="locked-value"></span>
+                      <span class="locked-tag">Tu club</span>
                     </div>
                   </div>
-                  <p id="ai-draft-status" class="field-hint hidden" aria-live="polite"></p>
-                </div>
-                <p id="ai-unavailable-note" class="field-hint hidden" role="status">
-                  La redacción con IA no está disponible ahora mismo. Escribe el mensaje directamente
-                  abajo.
-                </p>
-              </div>
 
-              <form id="announce-form" class="admin-stack" novalidate>
-                <div class="field">
-                  <label for="announce-type">Tipo de aviso</label>
-                  <select id="announce-type" name="type" class="select">
-                    <option value="info">Aviso general</option>
-                    <option value="change">Cambio importante</option>
-                    <option value="reminder">Recordatorio</option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label for="announce-message">Mensaje</label>
-                  <textarea
-                    id="announce-message"
-                    name="message"
-                    class="textarea"
-                    required
-                    placeholder="Escribe el aviso que llegará por correo a los inscritos..."
-                  ></textarea>
-                </div>
-
-                <div id="announce-preview" class="announce-preview blk" aria-live="polite">
-                  <div class="announce-preview-head">
-                    <span class="announce-preview-title">Así saldrá</span>
-                    <span id="announce-preview-state" class="announce-preview-state">Sin enviar</span>
+                  <div class="field">
+                    <span class="field-label" id="ev-uni-label">Universidad anfitriona</span>
+                    <div class="locked-field" aria-labelledby="ev-uni-label">
+                      <span id="ev-university" class="locked-value"></span>
+                      <span class="locked-tag">Fija</span>
+                    </div>
+                    <span id="ev-uni-hint" class="field-hint"></span>
                   </div>
-                  <p id="announce-preview-type" class="announce-preview-type"></p>
-                  <p id="announce-preview-body" class="announce-preview-body"></p>
-                </div>
 
-                <p id="announce-form-error" class="field-error hidden" role="alert"></p>
+                  <div class="field">
+                    <label for="ev-date">Fecha y hora</label>
+                    <input id="ev-date" name="date" type="datetime-local" class="input" required />
+                  </div>
 
-                <div class="btn-row">
-                  <button type="submit" id="send-announce-btn" class="btn btn-primary">
-                    Enviar aviso
-                  </button>
-                  <button type="button" id="send-remind-btn" class="btn btn-secondary">
-                    Enviar recordatorio ahora
-                  </button>
-                </div>
-              </form>
+                  <div class="field">
+                    <label for="ev-location">Lugar</label>
+                    <input id="ev-location" name="location" type="text" class="input" required maxlength="140"
+                      list="ev-location-list" placeholder="Edificio, aula o dirección" />
+                    <datalist id="ev-location-list"></datalist>
+                  </div>
 
-              <div id="announce-result" class="result-box hidden" aria-live="polite">
-                <p id="announce-result-title" class="result-title"></p>
-                <div>
-                  <span class="field-hint">Texto listo para WhatsApp</span>
-                  <pre id="whatsapp-preview" class="whatsapp-preview"></pre>
-                </div>
-                <div class="btn-row">
-                  <a
-                    id="whatsapp-share-btn"
-                    class="btn btn-whatsapp btn-lg"
-                    href="#"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    Reenviar al grupo de WhatsApp
-                  </a>
-                  <button type="button" id="copy-whatsapp-btn" class="btn btn-secondary">
-                    Copiar texto
-                  </button>
-                </div>
+                  <div class="field field-full">
+                    <label for="ev-whatsapp">Enlace al grupo de WhatsApp</label>
+                    <input id="ev-whatsapp" name="whatsappGroupUrl" type="url" class="input"
+                      placeholder="https://chat.whatsapp.com/..." />
+                    <span class="field-hint">Opcional. Solo lo ve quien se inscribe.</span>
+                  </div>
+
+                  <div class="field field-full">
+                    <label for="ev-description">Descripción <span id="desc-count" class="char-count">0/600</span></label>
+                    <textarea id="ev-description" name="description" class="textarea" maxlength="600"
+                      placeholder="Qué se hará, requisitos previos y a quién está abierto."></textarea>
+                  </div>
+
+                  <div class="field field-full">
+                    <p id="create-error" class="field-error hidden" role="alert"></p>
+                    <div class="btn-row">
+                      <button type="submit" id="create-submit" class="btn btn-primary">Publicar evento</button>
+                      <span class="field-hint">El código de gestión se genera solo y queda guardado en tu perfil.</span>
+                    </div>
+                  </div>
+                </form>
               </div>
-            </div>
 
-            <div class="card">
-              <h3>Registro de avisos</h3>
-              <ul id="sent-announcements-list" class="announcement-list"></ul>
-              <div id="sent-announcements-empty" class="empty-state hidden">
-                Todavía no se ha enviado ningún aviso para este evento.
+              <!-- Evento seleccionado -->
+              <div id="ws-event" class="hidden">
+                <div class="card ws-event-head">
+                  <div class="ws-event-top">
+                    <div>
+                      <div id="ev-chip"></div>
+                      <h2 id="ev-name" class="ws-title"></h2>
+                      <div id="ev-meta" class="card-meta"></div>
+                    </div>
+                    <div id="ev-countdown" class="countdown blk blk-ink" aria-live="polite"></div>
+                  </div>
+                  <div class="btn-row ws-actions">
+                    <a id="ev-public" class="btn btn-secondary btn-sm" href="./event.html" target="_blank" rel="noopener">Página pública</a>
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="duplicate">Duplicar evento</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="ics">Descargar .ics</button>
+                  </div>
+                </div>
+
+                <div class="ws-tabs" role="tablist" aria-label="Secciones del evento">
+                  <button type="button" role="tab" class="ws-tab" id="tab-summary" aria-controls="pane-summary" aria-selected="true">Resumen</button>
+                  <button type="button" role="tab" class="ws-tab" id="tab-people" aria-controls="pane-people" aria-selected="false">Inscritos <span id="tab-people-count" class="seg-tab-count">0</span></button>
+                  <button type="button" role="tab" class="ws-tab" id="tab-announce" aria-controls="pane-announce" aria-selected="false">Avisos <span id="tab-ann-count" class="seg-tab-count">0</span></button>
+                  <button type="button" role="tab" class="ws-tab" id="tab-share" aria-controls="pane-share" aria-selected="false">Difusión</button>
+                </div>
+
+                <!-- Resumen -->
+                <div id="pane-summary" role="tabpanel" aria-labelledby="tab-summary" class="ws-pane">
+                  <div class="summary-strip blk blk-ink scoreboard scoreboard-sm" aria-label="Métricas del evento">
+                    <div class="metric-box"><span id="m-total" class="metric-value"></span><span class="seg-label">Inscritos</span></div>
+                    <div class="metric-box"><span id="m-unis" class="metric-value"></span><span class="seg-label">Universidades</span></div>
+                    <div class="metric-box"><span id="m-external" class="metric-value"></span><span class="seg-label">% de otras unis</span></div>
+                    <div class="metric-box"><span id="m-checkin" class="metric-value"></span><span class="seg-label">Asistencia</span></div>
+                  </div>
+
+                  <div class="ws-grid">
+                    <div class="card">
+                      <h3>Inscritos por universidad</h3>
+                      <div id="uni-bars" class="bar-chart"></div>
+                      <p id="uni-bars-empty" class="empty-state hidden">Aún no hay inscritos.</p>
+                    </div>
+                    <div class="card">
+                      <h3>Ritmo de inscripción</h3>
+                      <div id="timeline" class="timeline" role="img"></div>
+                      <p id="timeline-caption" class="field-hint"></p>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h3>Lista de preparación</h3>
+                      <span id="check-score" class="mono check-score"></span>
+                    </div>
+                    <ul id="checklist" class="checklist"></ul>
+                  </div>
+                </div>
+
+                <!-- Inscritos -->
+                <div id="pane-people" role="tabpanel" aria-labelledby="tab-people" class="ws-pane hidden">
+                  <div class="card">
+                    <div class="people-tools">
+                      <label class="sr-only" for="people-search">Buscar inscritos</label>
+                      <input id="people-search" type="search" class="input input-sm" placeholder="Buscar por nombre o correo" />
+                      <label class="sr-only" for="people-uni">Filtrar por universidad</label>
+                      <select id="people-uni" class="select input-sm"></select>
+                      <label class="sr-only" for="people-sort">Ordenar</label>
+                      <select id="people-sort" class="select input-sm">
+                        <option value="recent">Más recientes</option>
+                        <option value="name">Nombre (A-Z)</option>
+                        <option value="uni">Universidad</option>
+                      </select>
+                    </div>
+                    <div class="btn-row people-actions">
+                      <button type="button" class="btn btn-secondary btn-sm" data-action="copy-emails">Copiar correos</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-action="csv">Exportar CSV</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-action="checkin-reset">Reiniciar asistencia</button>
+                      <span id="people-count" class="field-hint"></span>
+                    </div>
+                    <div id="people-wrap" class="table-wrap">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Asistencia</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Correo</th>
+                            <th scope="col">Universidad</th>
+                            <th scope="col">Inscripción</th>
+                          </tr>
+                        </thead>
+                        <tbody id="people-body"></tbody>
+                      </table>
+                    </div>
+                    <p id="people-empty" class="empty-state hidden"></p>
+                  </div>
+                </div>
+
+                <!-- Avisos -->
+                <div id="pane-announce" role="tabpanel" aria-labelledby="tab-announce" class="ws-pane hidden">
+                  <div class="ws-grid ws-grid-wide">
+                    <div class="card">
+                      <h3>Nuevo aviso</h3>
+                      <p class="field-hint">Plantillas rápidas</p>
+                      <div id="templates" class="template-row"></div>
+
+                      <div id="ai-box" class="ai-box">
+                        <label for="ai-note">Redactar con IA</label>
+                        <div class="ai-row">
+                          <input id="ai-note" type="text" class="input" placeholder="Ej. cambiamos al aula 2.1B por aforo" />
+                          <button type="button" id="ai-btn" class="btn btn-ai">Redactar</button>
+                        </div>
+                        <p id="ai-status" class="field-hint hidden" aria-live="polite"></p>
+                      </div>
+
+                      <form id="announce-form" class="admin-stack" novalidate>
+                        <div class="field">
+                          <label for="ann-type">Tipo de aviso</label>
+                          <select id="ann-type" class="select">
+                            <option value="info">Aviso general</option>
+                            <option value="change">Cambio importante</option>
+                            <option value="reminder">Recordatorio</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label for="ann-message">Mensaje <span id="ann-count" class="char-count">0/500</span></label>
+                          <textarea id="ann-message" class="textarea" maxlength="500" required
+                            placeholder="Lo que recibirán por correo todas las personas inscritas."></textarea>
+                        </div>
+
+                        <div id="ann-preview" class="announce-preview blk" aria-live="polite">
+                          <div class="announce-preview-head">
+                            <span class="announce-preview-title">Así saldrá</span>
+                            <span id="ann-preview-state" class="announce-preview-state">Vacío</span>
+                          </div>
+                          <p id="ann-preview-subject" class="announce-preview-type"></p>
+                          <p id="ann-preview-body" class="announce-preview-body is-empty"></p>
+                        </div>
+
+                        <p id="ann-error" class="field-error hidden" role="alert"></p>
+                        <div class="btn-row">
+                          <button type="submit" id="ann-send" class="btn btn-primary">Enviar aviso</button>
+                          <button type="button" id="remind-send" class="btn btn-secondary">Enviar recordatorio ahora</button>
+                        </div>
+                      </form>
+
+                      <div id="ann-result" class="result-box hidden" aria-live="polite">
+                        <p id="ann-result-title" class="result-title"></p>
+                        <span class="field-hint">Texto listo para el grupo de WhatsApp</span>
+                        <pre id="wa-preview" class="whatsapp-preview"></pre>
+                        <div class="btn-row">
+                          <a id="wa-share" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">Reenviar al grupo de WhatsApp</a>
+                          <button type="button" class="btn btn-secondary" data-action="copy-wa">Copiar texto</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="card">
+                      <h3>Historial de avisos</h3>
+                      <ul id="ann-list" class="announcement-list"></ul>
+                      <p id="ann-empty" class="empty-state hidden">Todavía no has enviado ningún aviso para este evento.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Difusión -->
+                <div id="pane-share" role="tabpanel" aria-labelledby="tab-share" class="ws-pane hidden">
+                  <div class="ws-grid">
+                    <div class="card share-qr">
+                      <h3>QR de inscripción</h3>
+                      <div class="qr-frame">
+                        <img id="qr-image" class="qr-image" alt="Código QR para inscribirse al evento" width="220" height="220" />
+                        <p id="qr-fallback" class="qr-fallback hidden">QR no disponible sin conexión. Usa el enlace.</p>
+                      </div>
+                      <div id="qr-url" class="qr-url"></div>
+                      <div class="btn-row">
+                        <button type="button" class="btn btn-primary btn-sm" data-action="copy-link">Copiar enlace</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-action="present">Proyectar en pantalla</button>
+                      </div>
+                    </div>
+                    <div class="card">
+                      <h3>Invitación para otros clubs</h3>
+                      <p class="field-hint">Texto listo para compartir en los grupos de las otras universidades.</p>
+                      <pre id="invite-text" class="whatsapp-preview"></pre>
+                      <div class="btn-row">
+                        <a id="invite-wa" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+                        <button type="button" class="btn btn-secondary" data-action="copy-invite">Copiar</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">
@@ -652,82 +415,22 @@
       </div>
     </footer>
 
-    <div
-      id="qr-modal-backdrop"
-      class="modal-backdrop hidden"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="qr-modal-title"
-    >
-      <div class="modal-dialog">
-        <div class="modal-header">
-          <div class="qr-modal-title-group">
-            <h2 id="qr-modal-title">QR del evento</h2>
-            <span class="live-pill">
-              <span class="live-dot" aria-hidden="true"></span>
-              EN DIRECTO
-            </span>
-          </div>
-          <button
-            type="button"
-            id="qr-modal-close"
-            class="modal-close"
-            aria-label="Cerrar ventana del código QR"
-          >
-            &times;
-          </button>
+    <!-- Modo proyección del QR -->
+    <div id="present" class="present hidden" role="dialog" aria-modal="true" aria-labelledby="present-title">
+      <button type="button" class="modal-close present-close" data-action="present-close" aria-label="Cerrar proyección">&times;</button>
+      <div class="present-inner">
+        <p class="page-hero-eyebrow">Escanea e inscríbete</p>
+        <h2 id="present-title"></h2>
+        <img id="present-qr" class="present-qr" alt="" width="360" height="360" />
+        <div class="present-count">
+          <span id="present-total"></span>
+          <span class="seg-label">inscritos · en directo</span>
         </div>
-
-        <div class="qr-stage">
-          <div class="qr-frame">
-            <img
-              id="qr-image"
-              class="qr-image"
-              alt="Código QR para inscribirse al evento"
-              width="240"
-              height="240"
-            />
-            <div id="qr-fallback" class="qr-fallback hidden" role="status">
-              <strong>QR no disponible sin conexión</strong>
-              <span>Usa el enlace directo de abajo para abrir o compartir la inscripción.</span>
-            </div>
-          </div>
-
-          <div id="qr-url" class="qr-url" title="Enlace público del evento"></div>
-
-          <div class="btn-row">
-            <button type="button" id="qr-copy-url-btn" class="btn btn-primary btn-sm">
-              Copiar enlace
-            </button>
-          </div>
-
-          <div id="qr-live-stats" class="qr-live-stats" aria-live="polite">
-            <div class="qr-live-header">
-              <span id="qr-live-total" class="qr-live-count">0 inscritos</span>
-              <span class="qr-live-subtitle">Actualización automática cada 5 s</span>
-            </div>
-            <div
-              id="qr-uni-stack-bar"
-              class="uni-stack-bar"
-              role="img"
-              aria-label="Distribución de inscritos por universidad"
-            ></div>
-            <div id="qr-uni-legend" class="uni-legend"></div>
-            <p id="qr-live-empty" class="text-muted hidden" style="margin: 0; font-size: 0.85rem">
-              Aún no hay inscritos. Las barras subirán en directo cuando llegue la primera
-              inscripción.
-            </p>
-          </div>
-        </div>
+        <div id="present-bar" class="uni-stack-bar"></div>
       </div>
     </div>
 
-    <div
-      id="toast-container"
-      class="toast-container"
-      aria-live="polite"
-      aria-atomic="true"
-    ></div>
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <script type="module" src="js/session.js"></script>
     <script type="module" src="./js/admin.js"></script>

@@ -1,7 +1,7 @@
-import { listEvents, getEvent, signup } from "./api.js";
+import { listEvents, getEvent, signup, mySignedUpEventIds } from "./api.js";
 import { MOCK } from "./config.js";
 import { UNIVERSITY_LIST, getUniversity, getUniversityLogo } from "./universities.js";
-import { getUser, updateUser, onUserChange } from "./session.js";
+import { getUser, updateUser, onUserChange, syncSignedUpEvents } from "./session.js";
 import { segHTML, segDate, daysUntil } from "./segments.js";
 
 const REFRESH_INTERVAL_MS = 5000;
@@ -783,7 +783,10 @@ function initEventPage() {
       const firstLoad = !currentEvent;
       currentEvent = data.event;
       renderEventHeader(data.event);
-      if (firstLoad) renderSignupGate();
+      if (firstLoad) {
+        await syncUserSignups();
+        renderSignupGate();
+      }
       renderAttendance(data.signupCount, data.byUniversity, {
         announceIncrease: silent && announceIncrease,
       });
@@ -902,6 +905,18 @@ function initEventPage() {
         btn.disabled = false;
         btn.textContent = "Simular inscripción en directo";
       }
+    }
+  }
+
+  // El perfil solo guarda una copia: antes de decir "ya estás inscrito" la contrastamos
+  // con las inscripciones reales (si la API las conoce). Emite onUserChange si cambia.
+  async function syncUserSignups() {
+    const user = getUser();
+    if (!user || !user.uniEmail) return;
+    try {
+      syncSignedUpEvents(await mySignedUpEventIds(user.uniEmail));
+    } catch {
+      /* sin dato fiable: mantenemos lo que diga el perfil */
     }
   }
 
@@ -1062,6 +1077,7 @@ function initEventPage() {
       signupCardEl?.classList.remove("hidden");
     }
     renderSignupGate();
+    syncUserSignups();
   });
 
   if (openQrBtn) {

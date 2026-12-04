@@ -34,11 +34,27 @@ export const DEMO_PROFILES = [
     name: "Clara Vidal",
     university: "cunef",
     role: "organizer",
+    roleTitle: "Organizadora",
     club: "CUNEF Entrepreneurship Club",
     uniEmail: "clara.vidal@cunef.edu",
     phone: "",
   },
+  {
+    id: "pablo",
+    name: "Pablo Sanz",
+    university: "icade",
+    role: "organizer",
+    roleTitle: "Organizador",
+    club: "Club de Robótica ICAI",
+    uniEmail: "pablo.sanz@alu.comillas.edu",
+    phone: "",
+  },
 ];
+
+/** true si el usuario es organizador de un club (único rol con acceso al panel). */
+export function isOrganizer(user) {
+  return Boolean(user && user.role === "organizer");
+}
 
 export const UNI_DOMAINS = {
   uc3m: ["alumnos.uc3m.es", "uc3m.es"],
@@ -148,6 +164,19 @@ export function updateUser(patch = {}) {
   return getUser();
 }
 
+/**
+ * Alinea user.signedUpEvents con la lista real de inscripciones (ids).
+ * Si ids no es un array (dato desconocido) no toca nada. Solo emite si cambia algo.
+ */
+export function syncSignedUpEvents(ids) {
+  const user = getUser();
+  if (!user || !Array.isArray(ids)) return user;
+  const prev = Array.isArray(user.signedUpEvents) ? user.signedUpEvents : [];
+  const next = [...new Set(ids)];
+  const same = prev.length === next.length && next.every((id) => prev.includes(id));
+  return same ? user : updateUser({ signedUpEvents: next });
+}
+
 export function onUserChange(cb) {
   if (typeof cb !== "function") return () => {};
   listeners.add(cb);
@@ -173,8 +202,9 @@ export function initials(name) {
     .toUpperCase();
 }
 
-export function roleLabel(role) {
-  return role === "organizer" ? "Organizadora" : "Estudiante";
+export function roleLabel(role, user) {
+  if (role !== "organizer") return "Estudiante";
+  return (user && user.roleTitle) || "Organización";
 }
 
 function el(tag, attrs = {}, children = []) {
@@ -202,6 +232,15 @@ export function avatarEl(user, size = "") {
 
 /* ---------- barra superior ---------- */
 
+// El panel solo existe para organizadores: el resto no ve los enlaces que llevan a él.
+function syncOrganizerLinks(user) {
+  const show = isOrganizer(user);
+  document.querySelectorAll('a[href$="admin.html"], a[href^="./admin.html"], a[href^="admin.html"]').forEach((a) => {
+    a.hidden = !show;
+    a.style.display = show ? "" : "none"; // .nav-link y .btn fijan display y pisarían [hidden]
+  });
+}
+
 function closeAllMenus() {
   document.querySelectorAll(".session-menu").forEach((m) => {
     m.hidden = true;
@@ -227,7 +266,7 @@ function profileItem(profile, current) {
         el("span", { class: "session-item-name", text: profile.name }),
         el("span", {
           class: "session-item-meta",
-          text: `${uni.shortName} · ${profile.role === "organizer" ? `Organizadora${profile.club ? ` · ${profile.club}` : ""}` : "Estudiante"}`,
+          text: `${uni.shortName} · ${profile.role === "organizer" ? `${roleLabel(profile.role, profile)}${profile.club ? ` · ${profile.club}` : ""}` : "Estudiante"}`,
         }),
       ]),
     ]
@@ -247,6 +286,7 @@ function renderNav() {
   slot.replaceChildren();
 
   const user = getUser();
+  syncOrganizerLinks(user);
   const onProfilePage = /perfil\.html$/.test(location.pathname);
 
   if (user) {

@@ -1,6 +1,6 @@
 import { UNIVERSITIES, getUniversity } from "./universities.js";
 
-const STORAGE_KEY = "sea_avisos_mock_v1";
+const STORAGE_KEY = "sea_avisos_mock_v2";
 const LATENCY_MS = 300;
 const VALID_CHANNELS = new Set(["email", "whatsapp"]);
 const VALID_ANN_TYPES = new Set(["info", "change", "reminder"]);
@@ -95,8 +95,45 @@ function createSeedState() {
         adminCode: "demo",
         createdAt: isoHoursAgo(18),
       },
+      {
+        id: "ev-icai5",
+        title: "Taller de robótica: tu primer robot con ROS 2",
+        club: "Club de Robótica ICAI",
+        university: "icade",
+        date: isoDaysFromNow(4, 17, 0),
+        location: "ICAI Alberto Aguilera 25 · Laboratorio de Robótica, sótano 1",
+        description:
+          "Montamos y programamos un robot móvil con ROS 2 y una Raspberry Pi. Plazas limitadas por kits; abierto a todas las universidades.",
+        whatsappGroupUrl: "https://chat.whatsapp.com/SeaIcaiRoboticaRos2",
+        adminCode: "demo",
+        createdAt: isoHoursAgo(40),
+      },
+      {
+        id: "ev-cunef0",
+        title: "Pitch Night de otoño",
+        club: "CUNEF Entrepreneurship Club",
+        university: "cunef",
+        date: isoDaysFromNow(-12, 19, 0),
+        location: "Campus Almagro · Auditorio",
+        description: "Ocho equipos presentaron su startup en 3 minutos ante un jurado de inversores.",
+        whatsappGroupUrl: "",
+        adminCode: "demo",
+        createdAt: isoHoursAgo(24 * 30),
+      },
     ],
     signupsByEvent: {
+      "ev-icai5": [
+        { name: "Marta Ruiz", email: "marta.ruiz@alu.comillas.edu", university: "icade", channels: ["email"], createdAt: isoHoursAgo(38) },
+        { name: "Hugo Prieto", email: "hugo.prieto@upm.example", university: "upm", channels: ["email"], createdAt: isoHoursAgo(33) },
+        { name: "Nerea Castillo", email: "nerea.castillo@uc3m.example", university: "uc3m", channels: ["email"], createdAt: isoHoursAgo(27) },
+        { name: "Iván Ramos", email: "ivan.ramos@icade.example", university: "icade", channels: ["email"], createdAt: isoHoursAgo(21) },
+        { name: "Laura Vega", email: "laura.vega@ucm.example", university: "ucm", channels: ["email"], createdAt: isoHoursAgo(9) },
+        { name: "Sergio Blanco", email: "sergio.blanco@uem.example", university: "uem", channels: ["email"], createdAt: isoHoursAgo(3) },
+      ],
+      "ev-cunef0": [
+        { name: "Paula Domínguez", email: "paula.d@cunef.example", university: "cunef", channels: ["email"], createdAt: isoHoursAgo(24 * 20) },
+        { name: "Rubén Lara", email: "ruben.lara@ucjc.example", university: "ucjc", channels: ["email"], createdAt: isoHoursAgo(24 * 16) },
+      ],
       "ev-cunef1": [
         {
           name: "Lucía Fernández",
@@ -191,6 +228,22 @@ function createSeedState() {
       ],
     },
     announcementsByEvent: {
+      "ev-icai5": [
+        {
+          type: "info",
+          message: "Si tienes portátil con Ubuntu, tráelo: instalaremos ROS 2 al principio de la sesión.",
+          sentTo: 5,
+          createdAt: isoHoursAgo(20),
+        },
+      ],
+      "ev-cunef0": [
+        {
+          type: "reminder",
+          message: "Mañana es la Pitch Night: abrimos puertas a las 18:45.",
+          sentTo: 2,
+          createdAt: isoHoursAgo(24 * 13),
+        },
+      ],
       "ev-cunef1": [
         {
           type: "info",
@@ -217,17 +270,19 @@ function createSeedState() {
 
 let memoryState = null;
 
+// localStorage (no sessionStorage): las inscripciones del mock deben durar lo mismo
+// que el perfil demo (session.js), o el perfil diría "inscrito" en eventos que ya no te tienen.
 function loadState() {
   try {
-    if (typeof sessionStorage !== "undefined") {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (typeof localStorage !== "undefined") {
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         memoryState = JSON.parse(raw);
         return memoryState;
       }
     }
   } catch {
-    // Fallback to in-memory state when sessionStorage is unavailable.
+    // Fallback to in-memory state when localStorage is unavailable.
   }
 
   if (!memoryState) {
@@ -240,8 +295,8 @@ function loadState() {
 function saveState(state) {
   memoryState = state;
   try {
-    if (typeof sessionStorage !== "undefined") {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
   } catch {
     // Ignore storage quota or privacy-mode errors.
@@ -351,6 +406,16 @@ export async function createEvent(data = {}) {
   saveState(state);
 
   return { event: toPublicEvent(newEvent) };
+}
+
+/** Ids de los eventos en los que está inscrito este correo (fuente de verdad del mock). */
+export async function signedUpEventIds(email) {
+  const state = loadState();
+  const target = String(email || "").trim().toLowerCase();
+  if (!target) return [];
+  return state.events
+    .filter((ev) => (state.signupsByEvent[ev.id] || []).some((s) => s.email === target))
+    .map((ev) => ev.id);
 }
 
 export async function getEvent(id) {

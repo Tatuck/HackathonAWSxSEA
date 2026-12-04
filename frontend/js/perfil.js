@@ -8,8 +8,9 @@ import {
   isUniEmail,
   avatarEl,
   roleLabel,
+  syncSignedUpEvents,
 } from "./session.js";
-import { getEvent, verifyStart, verifyConfirm } from "./api.js";
+import { getEvent, verifyStart, verifyConfirm, mySignedUpEventIds } from "./api.js";
 import { getUniversity } from "./universities.js";
 import { segHTML, segDate, daysUntil } from "./segments.js";
 
@@ -72,7 +73,7 @@ function renderGuest() {
     name.textContent = p.name;
     const meta = document.createElement("span");
     meta.className = "profile-pick-meta";
-    meta.textContent = p.role === "organizer" ? `Organizadora · ${p.club}` : "Estudiante";
+    meta.textContent = p.role === "organizer" ? `${roleLabel(p.role, p)} · ${p.club}` : "Estudiante";
     text.append(name, meta);
 
     btn.append(avatarEl(p, "md"), text, uniChip(p.university));
@@ -97,7 +98,7 @@ function renderHead(user) {
   uniName.textContent = uni.name;
   const role = document.createElement("span");
   role.className = user.role === "organizer" ? "role-tag is-organizer" : "role-tag";
-  role.textContent = roleLabel(user.role);
+  role.textContent = roleLabel(user.role, user);
   meta.append(uniName, role);
   renderStats(user);
 }
@@ -171,7 +172,10 @@ function renderClub(user) {
   const card = $("club-card");
   const isOrg = user.role === "organizer";
   card.classList.toggle("hidden", !isOrg);
-  if (isOrg) $("club-name").textContent = user.club || "Club SEA";
+  if (isOrg) {
+    $("club-name").textContent = user.club || "Club SEA";
+    $("club-role-badge").textContent = roleLabel(user.role, user);
+  }
 }
 
 let eventsToken = 0;
@@ -444,5 +448,20 @@ function bind() {
 }
 
 bind();
+// La lista "Mis eventos" sale de las inscripciones reales cuando la API las conoce,
+// no solo de la copia guardada en el perfil. Si cambia, updateUser vuelve a pintar.
+async function syncUserSignups(user) {
+  if (!user || !user.uniEmail) return;
+  try {
+    syncSignedUpEvents(await mySignedUpEventIds(user.uniEmail));
+  } catch {
+    /* sin dato fiable: mantenemos lo que diga el perfil */
+  }
+}
+
 render(getUser());
-onUserChange(render);
+syncUserSignups(getUser());
+onUserChange((user) => {
+  render(user);
+  syncUserSignups(user);
+});
