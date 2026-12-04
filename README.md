@@ -160,14 +160,14 @@ chmod +x infra/deploy.sh infra/deploy-front.sh infra/seed.sh
 
 El script crea (de forma idempotente) la tabla DynamoDB `sea-avisos`, el rol IAM `sea-avisos-lambda-role`, la función Lambda `sea-avisos-api` y su **Function URL**, que imprimirá al terminar.
 
-#### Paso 2: Conectar el frontend y desplegar en S3 (`infra/deploy-front.sh`)
+#### Paso 2: Conectar el frontend y desplegar en S3 + CloudFront (`infra/deploy-front.sh`)
 
 1. Edita `frontend/js/config.js`, pega la URL de la Lambda en `API_URL` y cambia `MOCK = false`.
-2. Sube el frontend a S3:
+2. Sube el frontend a S3 (el script crea también una distribución CloudFront delante para servirlo por HTTPS):
    ```bash
    ./infra/deploy-front.sh
    ```
-3. Copia la URL pública del bucket S3 que imprime el script y vuelve a ejecutar `./infra/deploy.sh` con `FRONTEND_URL=<url-de-s3>` para que los enlaces incluidos en correos y mensajes de WhatsApp apunten a la web publicada.
+3. Copia la URL `https://...cloudfront.net` que imprime el script y vuelve a ejecutar `./infra/deploy.sh` con `FRONTEND_URL=<url-https>` para que los enlaces incluidos en correos y mensajes de WhatsApp apunten a la web publicada.
 
 #### Paso 3: Cargar datos de ejemplo (`infra/seed.sh`)
 
