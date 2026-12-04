@@ -1,5 +1,4 @@
 import { listEvents, getEvent, signup, mySignedUpEventIds } from "./api.js";
-import { MOCK } from "./config.js";
 import { UNIVERSITY_LIST, getUniversity, getUniversityLogo } from "./universities.js";
 import { getUser, updateUser, onUserChange, syncSignedUpEvents } from "./session.js";
 import { segHTML, segDate, daysUntil } from "./segments.js";
@@ -7,21 +6,6 @@ import { segHTML, segDate, daysUntil } from "./segments.js";
 const REFRESH_INTERVAL_MS = 5000;
 const DEFAULT_EVENT_DURATION_MINUTES = 90;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const DEMO_STUDENTS = [
-  "Sofía Navarro",
-  "Hugo Morales",
-  "Valeria Castro",
-  "Daniel Ortega",
-  "Paula Mendoza",
-  "Álvaro Gil",
-  "Marta Rubio",
-  "Mateo Delgado",
-  "Claudia Serrano",
-  "Diego Vargas",
-  "Irene Molina",
-  "Adrián Romero",
-];
 
 const ANNOUNCEMENT_META = {
   info: { label: "Info", badgeClass: "badge-info" },
@@ -551,8 +535,6 @@ function initEventPage() {
 
   const liveCountEl = document.getElementById("live-signup-count");
   const uniBarEl = document.getElementById("event-uni-bar");
-  const attendanceDemoBarEl = document.getElementById("attendance-demo-bar");
-  const demoSignupBtn = document.getElementById("demo-signup-btn");
 
   const annCountEl = document.getElementById("announcements-count");
   const annListEl = document.getElementById("announcements-list");
@@ -579,15 +561,11 @@ function initEventPage() {
   const qrCopyBtn = document.getElementById("qr-copy-btn");
   const qrLiveCountEl = document.getElementById("qr-live-count");
   const qrUniBarEl = document.getElementById("qr-uni-bar");
-  const qrDemoBarEl = document.getElementById("qr-demo-bar");
-  const qrDemoSignupBtn = document.getElementById("qr-demo-signup-btn");
 
   let currentEvent = null;
   let lastSignupCount = null;
   let lastFocusedBeforeModal = null;
   let isRefreshing = false;
-  let isSimulating = false;
-  let simCounter = 0;
   let refreshTimerId = null;
   let seg = null;
   let blinkTimerId = null;
@@ -865,49 +843,6 @@ function initEventPage() {
     await copyEventLink();
   }
 
-  async function simulateLiveSignup() {
-    if (!MOCK || !currentEvent || isSimulating) return;
-    isSimulating = true;
-
-    const demoButtons = [demoSignupBtn, qrDemoSignupBtn].filter(Boolean);
-    for (const btn of demoButtons) {
-      btn.disabled = true;
-      btn.textContent = "Simulando…";
-    }
-
-    try {
-      const otherUnis = UNIVERSITY_LIST.filter((u) => u.id !== currentEvent.university);
-      const pool = otherUnis.length > 0 ? otherUnis : UNIVERSITY_LIST;
-      const randomUni = pool[Math.floor(Math.random() * pool.length)];
-      const randomName = DEMO_STUDENTS[Math.floor(Math.random() * DEMO_STUDENTS.length)];
-      simCounter += 1;
-      const slug = randomName
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, ".")
-        .replace(/^\.|\.$/g, "");
-      const email = `${slug}.${Date.now()}.${simCounter}@alumnos.${randomUni.id}.es`;
-
-      await signup(eventId, {
-        name: randomName,
-        email,
-        university: randomUni.id,
-        channels: ["email"],
-      });
-
-      await refreshEvent({ silent: true, announceIncrease: true });
-    } catch (err) {
-      showToast(err?.message || "No se pudo simular la inscripción.", "error");
-    } finally {
-      isSimulating = false;
-      for (const btn of demoButtons) {
-        btn.disabled = false;
-        btn.textContent = "Simular inscripción en directo";
-      }
-    }
-  }
-
   // El perfil solo guarda una copia: antes de decir "ya estás inscrito" la contrastamos
   // con las inscripciones reales (si la API las conoce). Emite onUserChange si cambia.
   async function syncUserSignups() {
@@ -1111,13 +1046,6 @@ function initEventPage() {
   };
   if (eventIcsBtn) eventIcsBtn.addEventListener("click", handleDownloadIcs);
   if (successIcsBtn) successIcsBtn.addEventListener("click", handleDownloadIcs);
-
-  if (MOCK) {
-    if (attendanceDemoBarEl) attendanceDemoBarEl.classList.remove("hidden");
-    if (qrDemoBarEl) qrDemoBarEl.classList.remove("hidden");
-    if (demoSignupBtn) demoSignupBtn.addEventListener("click", simulateLiveSignup);
-    if (qrDemoSignupBtn) qrDemoSignupBtn.addEventListener("click", simulateLiveSignup);
-  }
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && qrModalEl && !qrModalEl.classList.contains("hidden")) {
