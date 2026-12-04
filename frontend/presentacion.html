@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SEA Avisos · Presentación (40 s)</title>
+<meta name="description" content="Presentación de 40 segundos de SEA Avisos: el tablón de eventos de los 7 clubs universitarios de la SEA." />
+<meta name="theme-color" content="#161d26" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" />
+<style>
+:root {
+  --u: 80px;
+  --paper: #fff;
+  --grid: #dedee3;
+  --ink: #161d26;
+  --ink2: #1f2833;
+  --line: rgba(22, 29, 38, 0.35);
+  --muted: #3f4753;
+  --muted-dk: #c4cad4;
+  --orange: #ff9900;
+  --red: #ff462e;
+  --blue: #42b4ff;
+  --wa: #25d366;
+  --seg-on: #ff9900;
+  --seg-off: #26303c;
+  --mono: 'Noto Sans Mono', ui-monospace, Menlo, monospace;
+  --sans: 'Noto Sans', system-ui, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0d1218; overflow: hidden; }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* ---------- Escenario 16:9 escalado ---------- */
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1600px; height: 900px;
+  transform-origin: center;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--u) var(--u);
+  overflow: hidden;
+  box-shadow: 0 30px 90px -20px rgba(0,0,0,.7);
+}
+
+/* Cabecera y pie fijos, como la web */
+.bar-top {
+  position: absolute; inset: 0 0 auto 0; height: 80px; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; background: var(--paper); border-bottom: 1px solid var(--ink);
+}
+.brand { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-weight: 600; font-size: 22px; }
+.brand b { display: grid; place-items: center; width: 48px; height: 48px; background: var(--ink); color: var(--orange); font-size: 15px; letter-spacing: .02em; }
+.chapter { font-family: var(--mono); font-size: 17px; font-weight: 600; display: flex; gap: 18px; align-items: center; }
+.chapter .n { color: var(--orange); background: var(--ink); padding: 4px 10px; }
+.bar-bottom {
+  position: absolute; inset: auto 0 0 0; height: 80px; z-index: 5;
+  background: var(--ink); color: var(--muted-dk);
+  display: flex; align-items: center; gap: 28px; padding: 0 40px;
+  font-family: var(--mono); font-size: 15px;
+}
+.bar-bottom .tag { color: #fff; white-space: nowrap; }
+.track { flex: 1; height: 6px; background: #2f3946; position: relative; }
+.track i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--orange); }
+.track .tick { position: absolute; top: -5px; width: 2px; height: 16px; background: #47515f; }
+.clock { display: flex; align-items: flex-end; gap: 10px; color: #fff; }
+.clock .seg { font-size: 30px; }
+
+/* ---------- Escenas ---------- */
+.scene {
+  position: absolute; inset: 80px 0 80px 0;
+  padding: 80px; opacity: 0; visibility: hidden;
+  transition: opacity .45s var(--ease), visibility 0s linear .45s;
+}
+.scene.on { opacity: 1; visibility: visible; transition: opacity .45s var(--ease) .15s, visibility 0s; }
+.a { opacity: 0; transform: translateY(28px); transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--d, 0) * 1s + .15s); }
+.a.l { transform: translateX(-40px); }
+.a.r { transform: translateX(40px); }
+.a.z { transform: scale(.85); }
+.scene.on .a { opacity: 1; transform: none; }
+
+h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spacing: -0.015em; line-height: 1.08; }
+.kicker { font-family: var(--mono); font-size: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; display: inline-flex; gap: 10px; align-items: center; }
+.kicker::before { content: ''; width: 12px; height: 12px; background: var(--orange); }
+.mono { font-family: var(--mono); }
+
+.blk { background: var(--paper); outline: 1px solid var(--line); outline-offset: -1px; }
+.blk-ink { background: var(--ink); color: #fff; outline: 1px solid var(--ink); }
+.blk-orange { background: var(--orange); outline: 1px solid var(--ink); }
+.blk-red { background: var(--red); color: #fff; }
+
+/* Dígitos LED (mismo dibujo que js/segments.js) */
+.seg { display: inline-flex; align-items: flex-end; gap: .14em; font-size: 48px; line-height: 1; }
+.seg svg { height: 1em; width: auto; overflow: visible; display: block; }
+.seg .s-on { fill: var(--seg-on); }
+.seg .s-off { fill: var(--seg-off); }
+.seg-paper .s-on { fill: var(--ink); }
+.seg-paper .s-off { fill: #ebebef; }
+.seg-red .s-on { fill: var(--red); }
+.seg-label { display: block; margin-top: 12px; font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-dk); }
+.blink .s-on { animation: blink 1s steps(1, end) infinite; }
+@keyframes blink { 50% { fill: var(--seg-off); } }
+
+.logo { width: 36px; height: 36px; display: block; object-fit: contain; }
+
+/* ---------- 1 · Portada ---------- */
+#s1 { display: grid; grid-template-columns: 7fr 6fr; gap: 80px; align-items: center; }
+#s1 h1 { font-size: 132px; letter-spacing: -0.045em; line-height: .95; }
+#s1 h1 em { font-style: normal; background: var(--orange); padding: 0 .12em; box-shadow: 8px 8px 0 var(--ink); }
+#s1 .lede { font-size: 30px; line-height: 1.35; margin: 40px 0 0; max-width: 760px; }
+#s1 .lede strong { font-weight: 600; }
+.board { padding: 40px; display: grid; gap: 34px; }
+.board .row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2f3946; padding-bottom: 26px; }
+.board .row:last-child { border: 0; padding: 0; }
+.board .seg { font-size: 86px; }
+.board .lbl { font-family: var(--mono); font-size: 20px; color: var(--muted-dk); text-transform: uppercase; letter-spacing: .06em; text-align: right; }
+.board .lbl b { display: block; color: #fff; font-weight: 600; font-size: 24px; }
+
+/* ---------- 2 · Problema ---------- */
+#s2 { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+#s2 h2 { font-size: 64px; margin-top: 24px; }
+#s2 h2 span { color: var(--red); }
+.unis { display: flex; gap: 14px; margin-top: 44px; }
+.unis .u { width: 80px; height: 80px; display: grid; place-items: center; background: var(--paper); outline: 1px solid var(--line); outline-offset: -1px; }
+.unis .u img { width: 48px; height: 48px; object-fit: contain; }
+.chat { position: relative; height: 560px; }
+.bub {
+  position: absolute; max-width: 430px; padding: 18px 22px; font-size: 24px; line-height: 1.3;
+  background: #fff; outline: 1px solid var(--ink); outline-offset: -1px; box-shadow: 6px 6px 0 var(--ink);
+}
+.bub small { display: block; font-family: var(--mono); font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.bub.g { background: #dcf8c6; }
+.stamp {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+  border: 3px solid var(--red); color: var(--red); background: #fff;
+  font-family: var(--mono); font-weight: 700; font-size: 18px; letter-spacing: .05em; text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+#s2 .stamp { position: absolute; right: 10px; bottom: 30px; font-size: 34px; padding: 10px 22px; opacity: 0; transform: rotate(-8deg) scale(2.2); transition: all .35s cubic-bezier(.3,1.6,.5,1) 1.7s; }
+#s2.on .stamp { opacity: 1; transform: rotate(-8deg) scale(1); }
+
+/* ---------- 3 · Tablón ---------- */
+.head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; }
+.head h2 { font-size: 56px; margin-top: 18px; }
+.pills { display: flex; }
+.pill { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px; font-family: var(--mono); font-size: 16px; font-weight: 600; background: #fff; outline: 1px solid var(--ink); outline-offset: -1px; margin-left: -1px; }
+.pill img { width: 22px; height: 22px; object-fit: contain; }
+.pill.act { background: var(--ink); color: #fff; }
+.ev { display: grid; grid-template-columns: 240px 1fr 260px; height: 136px; margin-bottom: 14px; background: #fff; outline: 1px solid var(--line); outline-offset: -1px; transition: outline-color .3s, box-shadow .3s, transform .3s; }
+.ev .d { background: var(--ink); display: flex; flex-direction: column; justify-content: center; padding: 0 30px; gap: 10px; }
+.ev .d .seg:first-child { font-size: 50px; }
+.ev .d .seg:last-child { font-size: 24px; }
+.ev .m { padding: 22px 32px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.ev .club { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 16px; color: var(--muted); }
+.ev .club img { width: 22px; height: 22px; object-fit: contain; }
+.ev .t { font-family: var(--mono); font-size: 30px; line-height: 1.1; }
+.ev .c { border-left: 1px solid var(--line); padding: 20px 28px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.ev .c .seg { font-size: 44px; }
+.ev .c small { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--muted); }
+.ev .mix { display: flex; height: 8px; }
+.ev .stamp { opacity: 0; transform: rotate(-4deg) scale(2); transition: all .3s cubic-bezier(.3,1.6,.5,1); font-size: 15px; padding: 3px 10px; }
+.ev.chg { outline: 2px solid var(--red); box-shadow: 8px 8px 0 var(--red); transform: translate(-4px, -4px); }
+.ev.chg .stamp { opacity: 1; transform: rotate(-4deg) scale(1); }
+
+/* ---------- 4 · Inscripción ---------- */
+#s4 { display: grid; grid-template-columns: 1fr 640px; gap: 80px; align-items: center; }
+#s4 h2, #s5 h2, #s6 h2 { font-size: 60px; margin: 22px 0 36px; }
+.feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.feats li { display: flex; gap: 18px; align-items: center; font-size: 27px; }
+.feats li b { flex: none; width: 52px; height: 52px; display: grid; place-items: center; background: var(--ink); color: var(--orange); font-family: var(--mono); font-size: 20px; }
+.card { position: relative; padding: 40px; background: #fff; outline: 1px solid var(--ink); outline-offset: -1px; box-shadow: 10px 10px 0 var(--ink); min-height: 560px; }
+.card h3 { font-size: 30px; margin-bottom: 26px; }
+.fld { margin-bottom: 18px; }
+.fld label { display: block; font-family: var(--mono); font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.inp { height: 54px; border: 1px solid var(--ink); padding: 0 16px; display: flex; align-items: center; gap: 10px; font-size: 21px; }
+.inp.focus { box-shadow: 0 0 0 3px var(--blue); }
+.inp .caret { width: 2px; height: 26px; background: var(--ink); animation: caret 1s steps(1) infinite; display: none; }
+.inp.focus .caret { display: block; }
+@keyframes caret { 50% { opacity: 0; } }
+.inp img { width: 26px; height: 26px; }
+.checks { display: flex; gap: 12px; }
+.chk { flex: 1; height: 54px; border: 1px solid var(--ink); display: flex; align-items: center; gap: 12px; padding: 0 16px; font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.chk i { width: 22px; height: 22px; border: 2px solid var(--ink); display: grid; place-items: center; font-style: normal; font-size: 15px; color: transparent; }
+.chk.on i { background: var(--ink); color: var(--orange); }
+.btn { height: 64px; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--mono); font-weight: 700; font-size: 21px; border: 1px solid var(--ink); background: var(--orange); transition: transform .12s, box-shadow .12s; margin-top: 26px; }
+.btn.hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink); }
+.btn.press { transform: none; box-shadow: none; filter: brightness(.92); }
+.ok { position: absolute; inset: 0; padding: 48px 40px; background: var(--ink); color: #fff; display: flex; flex-direction: column; justify-content: center; gap: 22px; clip-path: inset(0 0 100% 0); transition: clip-path .55s var(--ease); }
+.card.done .ok { clip-path: inset(0 0 0 0); }
+.ok h3 { font-size: 46px; color: var(--orange); margin: 0; }
+.ok p { font-size: 22px; margin: 0; color: var(--muted-dk); line-height: 1.4; }
+.ok .btn { margin: 0; }
+.ok .btn.ics { background: #fff; color: var(--ink); }
+.ok .btn.wa { background: var(--wa); color: #0b2414; border-color: var(--wa); }
+.wa-ico { width: 26px; height: 26px; fill: currentColor; }
+
+/* ---------- 5 · Avisos ---------- */
+#s5 { display: grid; grid-template-columns: 620px 1fr; gap: 80px; align-items: start; padding-top: 70px; }
+#s5 h2 { margin-top: 18px; font-size: 54px; }
+.types { display: flex; margin-bottom: 18px; }
+.types span { flex: 1; height: 52px; display: grid; place-items: center; font-family: var(--mono); font-weight: 600; font-size: 17px; border: 1px solid var(--ink); margin-left: -1px; transition: background .2s, color .2s; }
+.types span.sel { background: var(--red); color: #fff; border-color: var(--red); }
+.ta { min-height: 128px; border: 1px solid var(--ink); padding: 16px; font-size: 21px; line-height: 1.4; }
+.ta.focus { box-shadow: 0 0 0 3px var(--blue); }
+.ai { display: inline-flex; gap: 8px; align-items: center; margin-top: 14px; padding: 6px 12px; background: var(--ink); color: #fff; font-family: var(--mono); font-size: 15px; }
+.ai::before { content: '✦'; color: var(--orange); }
+.out { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.sent { grid-column: 1 / -1; padding: 34px 40px; display: flex; align-items: center; justify-content: space-between; }
+.sent .seg { font-size: 110px; }
+.sent .seg-label { font-size: 17px; }
+.sent .via { text-align: right; font-family: var(--mono); font-size: 20px; color: var(--muted-dk); line-height: 1.7; }
+.sent .via b { color: #fff; }
+.note { padding: 26px 28px; background: #fff; outline: 1px solid var(--ink); outline-offset: -1px; box-shadow: 6px 6px 0 var(--ink); opacity: 0; transform: translateY(30px); transition: all .5s var(--ease); }
+.note.in { opacity: 1; transform: none; }
+.note .from { font-family: var(--mono); font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 10px; }
+.note h4 { margin: 0 0 8px; font-family: var(--mono); font-weight: 600; font-size: 20px; }
+.note p { margin: 0; font-size: 18px; line-height: 1.45; color: var(--muted); }
+.note.w { background: #dcf8c6; }
+.note.w .from { color: #0f6b3a; }
+
+/* ---------- 6 · Datos ---------- */
+#s6 { display: grid; grid-template-columns: 1fr 520px; gap: 64px; }
+#s6 h2 { margin-bottom: 30px; }
+.chart { padding: 34px 40px 26px; }
+.chart .ttl { font-family: var(--mono); font-size: 18px; font-weight: 600; margin-bottom: 18px; display: flex; justify-content: space-between; }
+.chart .ttl span { color: var(--muted); font-weight: 400; }
+.bars { display: flex; align-items: flex-end; gap: 22px; height: 250px; border-bottom: 2px solid var(--ink); }
+.bars .b { flex: 1; position: relative; height: 0; transition: height 1s var(--ease); transition-delay: calc(var(--d) * 1s + .4s); }
+#s6.on .bars .b { height: var(--h); }
+.bars .b span { position: absolute; top: -32px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 20px; font-weight: 600; }
+.bars-x { display: flex; gap: 22px; margin-top: 12px; }
+.bars-x div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.bars-x img { width: 30px; height: 30px; object-fit: contain; }
+.side { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: start; }
+.tile { padding: 26px 28px; }
+.tile .seg { font-size: 70px; }
+.tile.w { grid-column: 1 / -1; display: flex; gap: 26px; align-items: center; background: #fff; color: var(--ink); outline: 1px solid var(--ink); }
+.tile.w h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 22px; font-weight: 600; }
+.tile.w p { margin: 0; font-size: 17px; color: var(--muted); line-height: 1.4; }
+.qr { flex: none; width: 168px; height: 168px; }
+.qr rect { fill: var(--ink); }
+
+/* ---------- 7 · AWS ---------- */
+#s7 h2 { font-size: 60px; margin: 18px 0 70px; }
+.arch { display: grid; grid-template-columns: 250px 70px 250px 70px 280px 70px 1fr; align-items: center; }
+.node { padding: 26px 24px; height: 150px; display: flex; flex-direction: column; justify-content: space-between; }
+.node small { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.node.blk-ink small { color: var(--muted-dk); }
+.node b { font-family: var(--mono); font-size: 27px; font-weight: 600; }
+.node span { font-size: 16px; color: var(--muted); }
+.node.blk-ink span { color: var(--muted-dk); }
+.wire { height: 3px; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform .4s var(--ease); transition-delay: calc(var(--d) * 1s + .15s); position: relative; }
+.wire::after { content: ''; position: absolute; right: -2px; top: -6px; border: 7.5px solid transparent; border-left: 11px solid var(--ink); border-right: 0; }
+#s7.on .wire { transform: scaleX(1); }
+.svc { display: grid; gap: 14px; }
+.svc .node { height: 96px; padding: 16px 22px; flex-direction: row; align-items: center; gap: 18px; justify-content: flex-start; }
+.svc .node b { font-size: 23px; }
+.svc .node span { display: block; font-size: 15px; }
+.svc i { width: 14px; align-self: stretch; flex: none; }
+
+/* ---------- 8 · Cierre ---------- */
+#s8 { display: grid; grid-template-rows: 1fr auto; padding: 0; }
+.fin { display: grid; grid-template-columns: 1fr 1fr; }
+.fin .l { padding: 80px; display: flex; flex-direction: column; justify-content: center; }
+.fin .l h1 { font-size: 120px; letter-spacing: -0.045em; }
+.fin .l p { font-size: 30px; line-height: 1.35; margin: 30px 0 0; max-width: 640px; }
+.fin .r { padding: 80px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.fin .r .seg { font-size: 120px; }
+.url { font-family: var(--mono); font-size: 22px; color: #fff; word-break: break-all; line-height: 1.4; border-top: 1px solid #2f3946; padding-top: 28px; }
+.url b { display: block; color: var(--orange); font-size: 15px; letter-spacing: .08em; margin-bottom: 6px; font-weight: 600; }
+.ribbon { height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: var(--red); color: #fff; font-family: var(--mono); font-size: 20px; font-weight: 600; }
+.ribbon .unis { margin: 0; gap: 10px; }
+.ribbon .unis .u { width: 56px; height: 56px; }
+.ribbon .unis .u img { width: 34px; height: 34px; }
+
+/* ---------- Portada de inicio y controles ---------- */
+#gate {
+  position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+  background-color: var(--ink);
+  background-image: linear-gradient(#202833 1px, transparent 1px), linear-gradient(90deg, #202833 1px, transparent 1px);
+  background-size: var(--u) var(--u);
+  color: #fff; transition: opacity .5s;
+}
+#gate.hide { opacity: 0; pointer-events: none; }
+#gate .seg { font-size: 150px; }
+#gate h1 { font-size: 60px; text-align: center; }
+#gate h1 span { color: var(--orange); }
+#play {
+  height: 88px; padding: 0 44px; display: flex; align-items: center; gap: 18px; cursor: pointer;
+  font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--ink);
+  background: var(--orange); border: 2px solid var(--orange); transition: transform .15s, box-shadow .15s;
+}
+#play:hover, #play:focus-visible { transform: translate(-4px, -4px); box-shadow: 8px 8px 0 #fff; outline: none; }
+#play svg { width: 26px; height: 26px; fill: currentColor; }
+#gate p { font-family: var(--mono); font-size: 18px; color: var(--muted-dk); margin: 0; }
+#gate p b { color: #fff; font-weight: 500; }
+
+.ctrl { display: flex; gap: 0; }
+.ctrl button { height: 44px; min-width: 44px; padding: 0 14px; background: transparent; color: #fff; border: 1px solid #47515f; margin-left: -1px; font-family: var(--mono); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.ctrl button:hover { background: #2f3946; }
+.ctrl button svg { width: 18px; height: 18px; fill: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .a, .note, .wire, .bars .b, .ok, .scene { transition-duration: .01s !important; transition-delay: 0s !important; }
+  .blink .s-on, .caret { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="stage" role="region" aria-label="Presentación de SEA Avisos">
+
+  <header class="bar-top">
+    <div class="brand"><b>SEA</b>Avisos</div>
+    <div class="chapter" aria-live="polite"><span class="n" id="ch-n">01</span><span id="ch-t">SEA Avisos</span></div>
+  </header>
+
+  <!-- 1 · Portada (0–6 s) -->
+  <section class="scene" id="s1" data-from="0" data-to="6" data-t="SEA Avisos">
+    <div>
+      <div class="kicker a">Hackathon AWS x SEA · Módulo 6</div>
+      <h1 class="a" style="--d:.15; margin-top:30px">Todos los eventos, <em>un</em> tablón.</h1>
+      <p class="lede a" style="--d:.5">No sustituimos WhatsApp, <strong>lo organizamos</strong>. Te apuntas desde cualquier campus y solo te llegan los avisos de lo que te importa.</p>
+    </div>
+    <div class="blk-ink board a r" style="--d:.8">
+      <div class="row"><span data-seg="07"></span><span class="lbl"><b>Universidades</b>un solo sitio</span></div>
+      <div class="row"><span data-seg="01"></span><span class="lbl"><b>Tablón</b>para todos los clubs</span></div>
+      <div class="row"><span class="seg-red" data-seg="00" id="lost"></span><span class="lbl"><b>Avisos perdidos</b>nunca más</span></div>
+    </div>
+  </section>
+
+  <!-- 2 · Problema (6–9 s) -->
+  <section class="scene" id="s2" data-from="6" data-to="9" data-t="El problema">
+    <div>
+      <div class="kicker a">Hoy</div>
+      <h2 class="a" style="--d:.1">7 universidades, decenas de clubs y <span>un grupo de WhatsApp por evento</span>.</h2>
+      <div class="unis a" style="--d:.4" id="unis-2"></div>
+    </div>
+    <div class="chat">
+      <div class="bub a r" style="--d:.2; left:20px; top:10px"><small>Grupo Taller AWS · 214 mensajes</small>¿Al final en qué aula es??</div>
+      <div class="bub g a r" style="--d:.45; right:0; top:120px"><small>Club de Robótica</small>Se ha cambiado a la 2.1.C04 ⚠️</div>
+      <div class="bub a r" style="--d:.7; left:60px; top:250px"><small>Pitch Night · 98 sin leer</small>¿Alguien sabe a qué hora empieza?</div>
+      <div class="bub g a r" style="--d:.95; right:40px; top:370px"><small>Demo Day UPM</small>Yo me enteré tarde 😩</div>
+      <div class="stamp">Sin organizar</div>
+    </div>
+  </section>
+
+  <!-- 3 · Tablón (9–15 s) -->
+  <section class="scene" id="s3" data-from="9" data-to="15" data-t="El tablón">
+    <div class="head">
+      <div>
+        <div class="kicker a">Para estudiantes</div>
+        <h2 class="a" style="--d:.1">Un solo tablón para los 7 campus</h2>
+      </div>
+      <div class="pills a" style="--d:.3" id="pills"></div>
+    </div>
+    <div id="evs"></div>
+  </section>
+
+  <!-- 4 · Inscripción (15–21 s) -->
+  <section class="scene" id="s4" data-from="15" data-to="21" data-t="Inscripción">
+    <div>
+      <div class="kicker a">En 10 segundos</div>
+      <h2 class="a" style="--d:.1">Inscríbete desde cualquier universidad</h2>
+      <ul class="feats">
+        <li class="a l" style="--d:.35"><b>01</b>Sin crear cuenta</li>
+        <li class="a l" style="--d:.5"><b>02</b>Confirmación por correo con el <span class="mono">.ics</span></li>
+        <li class="a l" style="--d:.65"><b>03</b>Enlace directo al grupo de WhatsApp</li>
+      </ul>
+    </div>
+    <div class="card a z" style="--d:.25" id="form">
+      <h3>Taller práctico: Serverless en AWS</h3>
+      <div class="fld"><label>Nombre</label><div class="inp" id="f-name"><span></span><i class="caret"></i></div></div>
+      <div class="fld"><label>Correo</label><div class="inp" id="f-mail"><span></span><i class="caret"></i></div></div>
+      <div class="fld"><label>Universidad</label><div class="inp"><img src="img/unis/uc3m.svg" alt="" />Universidad Carlos III</div></div>
+      <div class="fld"><label>¿Por dónde te avisamos?</label>
+        <div class="checks"><div class="chk" id="c-mail"><i>✓</i>Correo</div><div class="chk" id="c-wa"><i>✓</i>WhatsApp</div></div>
+      </div>
+      <div class="btn" id="f-btn">Inscribirme →</div>
+      <div class="ok">
+        <span data-seg="07·12" class="a" style="font-size:64px"></span>
+        <h3>¡Estás dentro!</h3>
+        <p>Te hemos enviado la confirmación a tu correo. Te avisaremos si cambia algo.</p>
+        <div class="btn ics">Añadir al calendario (.ics)</div>
+        <div class="btn wa"><svg class="wa-ico" viewBox="0 0 24 24"><path d="M12.05.72C5.79.72.7 5.8.7 12.06c0 2 .52 3.95 1.52 5.67L.6 23.6l6.01-1.58a11.3 11.3 0 0 0 5.43 1.38c6.25 0 11.35-5.09 11.35-11.34A11.3 11.3 0 0 0 12.05.72Zm5.42 13.66c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49 2.5 1.08 3 .87 3.57.82.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>Unirme al grupo del evento</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Avisos (21–27 s) -->
+  <section class="scene" id="s5" data-from="21" data-to="27" data-t="Avisos">
+    <div>
+      <div class="kicker a">Para organizadores</div>
+      <h2 class="a" style="--d:.1">Un cambio de aula llega solo a quien va</h2>
+      <div class="card a z" style="--d:.3; min-height:0; padding:30px">
+        <div class="types"><span>Info</span><span id="t-chg">Cambio</span><span>Recordatorio</span></div>
+        <div class="ta" id="ta"><span></span></div>
+        <div class="ai" id="ai">Redactado con IA · Amazon Bedrock</div>
+        <div class="btn" id="a-btn" style="margin-top:18px">Enviar aviso a los inscritos →</div>
+      </div>
+    </div>
+    <div class="out">
+      <div class="blk-ink sent a r" style="--d:.4">
+        <div><span id="sent-n"></span><span class="seg-label">Inscritos avisados</span></div>
+        <div class="via"><b>Correo</b> · Amazon SES<br /><b>WhatsApp</b> · listo para reenviar<br /><b>0</b> mensajes a quien no va</div>
+      </div>
+      <div class="note" id="n-mail">
+        <div class="from"><span>SEA Avisos · correo</span><span>ahora</span></div>
+        <h4>Cambio de aula · Taller Serverless</h4>
+        <p>El taller se traslada al aula 2.1.C04 (Edificio Sabatini). Misma hora: 17:30.</p>
+      </div>
+      <div class="note w" id="n-wa">
+        <div class="from"><span>WhatsApp · grupo del evento</span><span>17:02</span></div>
+        <h4>📣 Taller práctico: Serverless en AWS</h4>
+        <p>⚠️ <b>Cambio de aula</b>: ahora en la 2.1.C04. ¡Nos vemos a las 17:30!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Datos (27–33 s) -->
+  <section class="scene" id="s6" data-from="27" data-to="33" data-t="Panel en directo">
+    <div>
+      <div class="kicker a">Panel del club</div>
+      <h2 class="a" style="--d:.1">Quién viene, de dónde y a qué ritmo</h2>
+      <div class="blk chart a" style="--d:.25">
+        <div class="ttl">Inscritos por universidad <span>Taller Serverless en AWS</span></div>
+        <div class="bars" id="bars"></div>
+        <div class="bars-x" id="bars-x"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="blk-ink tile a r" style="--d:.3"><span id="tot"></span><span class="seg-label">Inscritos</span></div>
+      <div class="blk-ink tile a r" style="--d:.45"><span data-seg="05" class="blink"></span><span class="seg-label">Faltan días</span></div>
+      <div class="tile w a r" style="--d:.6">
+        <svg class="qr" id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"></svg>
+        <div><h4>QR de inscripción</h4><p>Para el cartel del aula. Y un texto listo para invitar a los otros clubs.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · AWS (33–36 s) -->
+  <section class="scene" id="s7" data-from="33" data-to="36" data-t="Arquitectura">
+    <div class="kicker a">Por dentro</div>
+    <h2 class="a" style="--d:.05">100 % serverless en AWS · eu-west-1</h2>
+    <div class="arch">
+      <div class="node blk a" style="--d:.1"><small>Móvil / web</small><b>Navegador</b><span>Sin instalar nada</span></div>
+      <div class="wire" style="--d:.3"></div>
+      <div class="node blk a" style="--d:.35"><small>Amazon S3</small><b>Web estática</b><span>HTML + JS</span></div>
+      <div class="wire" style="--d:.55"></div>
+      <div class="node blk-ink a" style="--d:.6"><small>AWS Lambda</small><b>API Python</b><span>Function URL</span></div>
+      <div class="wire" style="--d:.8"></div>
+      <div class="svc">
+        <div class="node blk a r" style="--d:.85"><i style="background:var(--blue)"></i><div><b>DynamoDB</b><span>eventos, inscripciones y avisos</span></div></div>
+        <div class="node blk a r" style="--d:1"><i style="background:var(--orange)"></i><div><b>Amazon SES</b><span>correos con .ics</span></div></div>
+        <div class="node blk a r" style="--d:1.15"><i style="background:var(--red)"></i><div><b>Amazon Bedrock</b><span>redacta el aviso</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · Cierre (36–40 s) -->
+  <section class="scene" id="s8" data-from="36" data-to="40.5" data-t="SEA Avisos">
+    <div class="fin">
+      <div class="l blk-orange a l">
+        <div class="kicker" style="--x:0">SEA Avisos</div>
+        <h1 style="margin-top:24px">Que nadie se entere tarde.</h1>
+        <p>Todos los eventos de los clubs de la SEA en un solo tablón.</p>
+      </div>
+      <div class="r blk-ink a r" style="--d:.2">
+        <span data-seg="40" id="fin-seg"></span>
+        <span class="seg-label" style="margin-top:-14px">segundos para conocernos · ahora, pruébalo</span>
+        <div class="url"><b>LA WEB</b><span id="url"></span></div>
+      </div>
+    </div>
+    <div class="ribbon a" style="--d:.4"><span>Hackathon AWS x SEA · Módulo 6</span><div class="unis" id="unis-8"></div></div>
+  </section>
+
+  <footer class="bar-bottom">
+    <span class="tag">Preludio en do mayor · J. S. Bach</span>
+    <div class="track" id="track"><i id="prog"></i></div>
+    <div class="clock"><span id="clock"></span><span>/</span><span data-seg="00:40" class="seg-dim"></span></div>
+    <div class="ctrl">
+      <button type="button" id="b-mute" aria-pressed="false" title="Silenciar (M)"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z"/></svg><span>Sonido</span></button>
+      <button type="button" id="b-replay" title="Repetir (R)"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg><span>Repetir</span></button>
+    </div>
+  </footer>
+
+  <div id="gate">
+    <span data-seg="00:40"></span>
+    <h1><span>SEA Avisos</span> en 40 segundos</h1>
+    <button id="play" type="button" autofocus><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Ver la presentación</button>
+    <p>Con música: <b>J. S. Bach, Preludio en do mayor (BWV 846)</b> · tecla espacio para empezar</p>
+  </div>
+</div>
+
+<script type="module">
+import { segHTML } from "./js/segments.js";
+
+const DURATION = 40;
+const SITE_URL = "http://sea-avisos-front-364323832593.s3-website-eu-west-1.amazonaws.com";
+const $ = (s) => document.querySelector(s);
+
+const UNIS = [
+  { id: "uc3m", short: "UC3M", color: "#1F3A93", logo: "img/unis/uc3m.svg" },
+  { id: "upm", short: "UPM", color: "#0072CE", logo: "img/unis/upm.png" },
+  { id: "icade", short: "ICADE", color: "#8C1D40", logo: "img/unis/icade.png" },
+  { id: "ucjc", short: "UCJC", color: "#E35205", logo: "img/unis/ucjc.png" },
+  { id: "ucm", short: "UCM", color: "#B4182D", logo: "img/unis/ucm.png" },
+  { id: "uem", short: "UEM", color: "#00A19A", logo: "img/unis/uem.png" },
+  { id: "cunef", short: "CUNEF", color: "#111827", logo: "img/unis/cunef.png" },
+];
+const U = Object.fromEntries(UNIS.map((u) => [u.id, u]));
+
+/* ---------- Escalado del escenario ---------- */
+const stage = $("#stage");
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+addEventListener("resize", fit);
+fit();
+
+/* ---------- Contenido generado ---------- */
+const logoBox = (u) => `<div class="u"><img src="${u.logo}" alt="${u.short}" /></div>`;
+$("#unis-2").innerHTML = UNIS.map(logoBox).join("");
+$("#unis-8").innerHTML = UNIS.map(logoBox).join("");
+$("#url").textContent = SITE_URL.replace(/^https?:\/\//, "");
+
+$("#pills").innerHTML =
+  `<div class="pill act">Todas</div>` +
+  UNIS.map((u) => `<div class="pill"><img src="${u.logo}" alt="" />${u.short}</div>`).join("");
+
+const EVENTS = [
+  { d: "06·12", h: "18:30", uni: "cunef", club: "CUNEF Entrepreneurship Club", t: "Venture Capital & Fintech Night", n: "38", mix: ["cunef", "icade", "uc3m", "ucm"] },
+  { d: "07·12", h: "17:30", uni: "uc3m", club: "UC3M Start & Cloud Club", t: "Taller práctico: Despliegue Serverless en AWS", n: "42", mix: ["uc3m", "upm", "ucm", "uem"], chg: true },
+  { d: "08·12", h: "17:00", uni: "icade", club: "Club de Robótica ICAI", t: "Taller de robótica: tu primer robot con ROS 2", n: "26", mix: ["icade", "upm", "ucjc"] },
+  { d: "09·12", h: "19:00", uni: "upm", club: "UPM Builders Society", t: "Demo Day: Prototipos de IA Aplicada", n: "51", mix: ["upm", "uc3m", "uem", "cunef", "ucm"] },
+];
+$("#evs").innerHTML = EVENTS.map((e, i) => `
+  <div class="ev a l ${e.chg ? "is-chg" : ""}" style="--d:${0.35 + i * 0.18}">
+    <div class="d">${segHTML(e.d)}${segHTML(e.h)}</div>
+    <div class="m">
+      <div class="club"><img src="${U[e.uni].logo}" alt="" />${U[e.uni].short} · ${e.club} ${e.chg ? '<span class="stamp">Cambio</span>' : ""}</div>
+      <div class="t">${e.t}</div>
+    </div>
+    <div class="c">${segHTML(e.n, { className: "seg-paper" })}<small>INSCRITOS</small>
+      <div class="mix">${e.mix.map((m, k) => `<i style="flex:${5 - k};background:${U[m].color}"></i>`).join("")}</div>
+    </div>
+  </div>`).join("");
+
+const BY_UNI = { uc3m: 31, upm: 22, icade: 14, ucjc: 9, ucm: 24, uem: 17, cunef: 11 };
+const maxB = Math.max(...Object.values(BY_UNI));
+$("#bars").innerHTML = UNIS.map((u, i) =>
+  `<div class="b" style="--h:${(BY_UNI[u.id] / maxB) * 100}%;--d:${i * 0.09};background:${u.color}"><span>${BY_UNI[u.id]}</span></div>`).join("");
+$("#bars-x").innerHTML = UNIS.map((u) => `<div><img src="${u.logo}" alt="" />${u.short}</div>`).join("");
+
+// QR decorativo (patrón fijo, con los tres marcadores de esquina)
+(function qr() {
+  let seed = 7, out = "";
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const finder = (x, y) => x < 7 && y < 7 || x > 17 && y < 7 || x < 7 && y > 17;
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+    let on;
+    if (finder(x, y)) {
+      const fx = x > 17 ? x - 18 : x, fy = y > 17 ? y - 18 : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4);
+    } else if ((x === 7 || y === 7 || x === 17 || y === 17) && (x < 8 && y < 8 || x > 16 && y < 8 || x < 8 && y > 16)) on = false;
+    else on = rnd() > 0.52;
+    if (on) out += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  $("#qr").innerHTML = out;
+})();
+
+// Ticks de capítulo en la barra de progreso
+const scenes = [...document.querySelectorAll(".scene")];
+$("#track").insertAdjacentHTML("beforeend", scenes.slice(1).map((s) => `<span class="tick" style="left:${(s.dataset.from / DURATION) * 100}%"></span>`).join(""));
+
+// Dígitos estáticos
+document.querySelectorAll("[data-seg]").forEach((el) => {
+  const keep = el.id ? ` id="${el.id}"` : "";
+  const style = el.getAttribute("style");
+  el.outerHTML = segHTML(el.dataset.seg, { className: el.className || "" })
+    .replace('<span class="seg', `<span${keep}${style ? ` style="${style}"` : ""} class="seg`);
+});
+
+/* ---------- Música: Bach, Preludio en do mayor BWV 846 (piano sintetizado) ---------- */
+const BAR = 3; // segundos por compás (80 negras por minuto)
+const BARS = [
+  ["C4", "E4", "G4", "C5", "E5"],
+  ["C4", "D4", "A4", "D5", "F5"],
+  ["B3", "D4", "G4", "D5", "F5"],
+  ["C4", "E4", "G4", "C5", "E5"],
+  ["C4", "E4", "A4", "E5", "A5"],
+  ["C4", "D4", "F#4", "A4", "D5"],
+  ["B3", "D4", "G4", "D5", "G5"],
+  ["B3", "C4", "E4", "G4", "C5"],
+  ["A3", "C4", "E4", "G4", "C5"],
+  ["D3", "A3", "D4", "F#4", "C5"],
+  ["G3", "B3", "D4", "G4", "B4"],
+  ["G2", "G3", "B3", "D4", "F4"],
+];
+const FINAL = ["C2", "C3", "G3", "C4", "E4", "G4", "C5"];
+const midi = (n) => {
+  const m = n.match(/^([A-G])(#|b)?(-?\d)$/);
+  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]];
+  return 12 * (Number(m[3]) + 1) + base + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+};
+const hz = (n) => 440 * 2 ** ((midi(n) - 69) / 12);
+
+let ctx = null, master = null, muted = false;
+
+function makeReverb(c) {
+  const len = Math.floor(c.sampleRate * 2.6);
+  const buf = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2;
+  }
+  const conv = c.createConvolver();
+  conv.buffer = buf;
+  return conv;
+}
+
+function pianoNote(freq, t, vel, dur, out) {
+  const g = ctx.createGain();
+  const f = ctx.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(Math.min(9000, freq * 9), t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(500, freq * 1.8), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vel, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(vel * 0.32, t + 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(f).connect(out);
+  [[1, 1], [2, 0.42], [3, 0.16], [4, 0.09], [5, 0.035]].forEach(([k, a]) => {
+    const o = ctx.createOscillator();
+    const og = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = freq * k * (1 + 0.00035 * k * k);
+    o.detune.value = (Math.random() - 0.5) * 3;
+    og.gain.value = a;
+    o.connect(og).connect(g);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  });
+}
+
+function scheduleMusic(t0) {
+  const bus = ctx.createGain();
+  const rev = makeReverb(ctx);
+  const wet = ctx.createGain();
+  wet.gain.value = 0.32;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16;
+  comp.ratio.value = 3;
+  bus.connect(comp);
+  bus.connect(rev).connect(wet).connect(comp);
+  comp.connect(master);
+
+  const s16 = BAR / 16;
+  const order = [0, 1, 2, 3, 4, 2, 3, 4];
+  BARS.forEach((notes, b) => {
+    for (let i = 0; i < 16; i++) {
+      const idx = order[i % 8];
+      const t = t0 + b * BAR + i * s16;
+      const accent = i % 8 === 0 ? 1.25 : i % 4 === 0 ? 1.05 : 0.9;
+      const dur = idx === 0 ? 3.2 : idx === 1 ? 2.8 : 1.7;
+      const vel = (idx === 0 ? 0.2 : 0.13) * accent;
+      pianoNote(hz(notes[idx]), t, vel, dur, bus);
+    }
+  });
+  const tf = t0 + BARS.length * BAR;
+  FINAL.forEach((n, i) => pianoNote(hz(n), tf + i * 0.06, i < 2 ? 0.2 : 0.14, 6, bus));
+
+  // entrada suave y salida al final
+  master.gain.cancelScheduledValues(t0);
+  master.gain.setValueAtTime(0.0001, t0);
+  master.gain.exponentialRampToValueAtTime(muted ? 0.0001 : 0.9, t0 + 0.4);
+  master.gain.setValueAtTime(muted ? 0.0001 : 0.9, t0 + 38);
+  master.gain.exponentialRampToValueAtTime(0.0001, t0 + DURATION + 0.4);
+  return [bus];
+}
+
+/* ---------- Reloj y escenas ---------- */
+let start = null, raf = 0, running = false, nodes = [];
+const now = () => (ctx ? ctx.currentTime : performance.now() / 1000);
+let lastSec = -1, lastScene = null;
+
+function setSeg(el, value, extra = "") {
+  if (el.dataset.v === value) return;
+  el.dataset.v = value;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = segHTML(value, { className: extra });
+  el.innerHTML = tmp.firstElementChild.innerHTML;
+  el.className = "seg " + extra;
+}
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+const type = (el, text, lt, t0, t1) => {
+  const k = Math.max(0, Math.min(text.length, Math.round(((lt - t0) / (t1 - t0)) * text.length)));
+  el.textContent = text.slice(0, k);
+};
+const range = (lt, a, b) => lt >= a && lt < b;
+const ramp = (lt, a, b) => Math.max(0, Math.min(1, (lt - a) / (b - a)));
+
+const S = Object.fromEntries(scenes.map((s) => [s.id, s]));
+const UPDATE = {
+  s1(lt) {
+    $("#lost").classList.toggle("blink", lt > 1.4 && lt < 4.5);
+  },
+  s3(lt) {
+    document.querySelector(".ev.is-chg").classList.toggle("chg", lt > 3.1);
+  },
+  s4(lt) {
+    const name = $("#f-name"), mail = $("#f-mail");
+    type(name.firstElementChild, "Lucía Martín", lt, 0.7, 1.5);
+    type(mail.firstElementChild, "lucia@alumnos.uc3m.es", lt, 1.6, 2.7);
+    name.classList.toggle("focus", range(lt, 0.6, 1.55));
+    mail.classList.toggle("focus", range(lt, 1.55, 2.8));
+    $("#c-mail").classList.toggle("on", lt > 2.95);
+    $("#c-wa").classList.toggle("on", lt > 3.15);
+    $("#f-btn").classList.toggle("hover", range(lt, 3.35, 3.65));
+    $("#f-btn").classList.toggle("press", range(lt, 3.65, 3.85));
+    $("#form").classList.toggle("done", lt > 3.85);
+  },
+  s5(lt) {
+    $("#t-chg").classList.toggle("sel", lt > 0.7);
+    const ta = $("#ta");
+    ta.classList.toggle("focus", range(lt, 0.9, 2.6));
+    type(ta.firstElementChild, "El taller se traslada al aula 2.1.C04 (Edificio Sabatini). Misma hora: 17:30.", lt, 0.9, 2.5);
+    $("#a-btn").classList.toggle("hover", range(lt, 2.6, 2.85));
+    $("#a-btn").classList.toggle("press", range(lt, 2.85, 3.05));
+    setSeg($("#sent-n"), pad(Math.round(ramp(lt, 3.0, 4.1) * 42), 3));
+    $("#n-mail").classList.toggle("in", lt > 3.4);
+    $("#n-wa").classList.toggle("in", lt > 3.9);
+  },
+  s6(lt) {
+    setSeg($("#tot"), pad(Math.round(ramp(lt, 0.5, 2) * 128), 3));
+  },
+  s8(lt) {
+    // cuenta atrás 40 → 00 durante el cierre
+    setSeg($("#fin-seg"), pad(Math.max(0, Math.round(40 - ramp(lt, 0.3, 3.6) * 40))));
+  },
+};
+
+function frame() {
+  const t = Math.min(DURATION, now() - start);
+  const cur = scenes.find((s) => t >= +s.dataset.from && t < +s.dataset.to) || scenes[scenes.length - 1];
+  if (cur !== lastScene) {
+    scenes.forEach((s) => s.classList.toggle("on", s === cur));
+    $("#ch-n").textContent = pad(scenes.indexOf(cur) + 1);
+    $("#ch-t").textContent = cur.dataset.t;
+    lastScene = cur;
+  }
+  UPDATE[cur.id]?.(t - +cur.dataset.from);
+  $("#prog").style.width = `${(t / DURATION) * 100}%`;
+  const sec = Math.floor(t);
+  if (sec !== lastSec) { setSeg($("#clock"), `00:${pad(sec)}`); lastSec = sec; }
+  if (t < DURATION) raf = requestAnimationFrame(frame);
+  else running = false;
+}
+
+function resetScenes() {
+  scenes.forEach((s) => s.classList.remove("on"));
+  lastScene = null; lastSec = -1;
+  ["#n-mail", "#n-wa"].forEach((s) => $(s).classList.remove("in"));
+  $("#form").classList.remove("done");
+  document.querySelector(".ev.is-chg").classList.remove("chg");
+}
+
+async function play() {
+  cancelAnimationFrame(raf);
+  try {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+    }
+    await ctx.resume();
+    nodes.forEach((n) => n.disconnect());
+    nodes = scheduleMusic(ctx.currentTime + 0.12);
+  } catch (e) {
+    ctx = null; // sin audio: la presentación sigue en silencio
+  }
+  resetScenes();
+  requestAnimationFrame(() => {
+    start = now() + (ctx ? 0.12 : 0);
+    running = true;
+    raf = requestAnimationFrame(frame);
+  });
+  $("#gate").classList.add("hide");
+}
+
+function toggleMute() {
+  muted = !muted;
+  $("#b-mute").setAttribute("aria-pressed", String(muted));
+  $("#b-mute span").textContent = muted ? "Silencio" : "Sonido";
+  if (ctx && master) {
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(muted ? 0.0001 : 0.9, ctx.currentTime, 0.05);
+    if (!muted) {
+      const end = start + DURATION;
+      master.gain.setValueAtTime(0.9, Math.max(ctx.currentTime + 0.2, end - 2));
+      master.gain.exponentialRampToValueAtTime(0.0001, end + 0.4);
+    }
+  }
+}
+
+setSeg($("#clock"), "00:00");
+$("#play").addEventListener("click", play);
+$("#b-replay").addEventListener("click", play);
+$("#b-mute").addEventListener("click", toggleMute);
+addEventListener("keydown", (e) => {
+  if (e.key === " " && !$("#gate").classList.contains("hide")) { e.preventDefault(); play(); }
+  else if (e.key === "r" || e.key === "R") play();
+  else if (e.key === "m" || e.key === "M") toggleMute();
+});
+// ?t=12 para revisar una escena concreta (sin música)
+const q = new URLSearchParams(location.search).get("t");
+if (q !== null) {
+  $("#gate").classList.add("hide");
+  start = now() - Number(q);
+  frame();
+  cancelAnimationFrame(raf);
+}
+</script>
+</body>
+</html>
