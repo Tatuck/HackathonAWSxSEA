@@ -1,8 +1,25 @@
 import { listEvents, getEvent, signup } from "./api.js";
+import { MOCK } from "./config.js";
 import { UNIVERSITY_LIST, getUniversity } from "./universities.js";
 
 const REFRESH_INTERVAL_MS = 5000;
+const DEFAULT_EVENT_DURATION_MINUTES = 90;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const DEMO_STUDENTS = [
+  "Sofía Navarro",
+  "Hugo Morales",
+  "Valeria Castro",
+  "Daniel Ortega",
+  "Paula Mendoza",
+  "Álvaro Gil",
+  "Marta Rubio",
+  "Mateo Delgado",
+  "Claudia Serrano",
+  "Diego Vargas",
+  "Irene Molina",
+  "Adrián Romero",
+];
 
 const ANNOUNCEMENT_META = {
   info: { label: "Info", badgeClass: "badge-info" },
@@ -59,6 +76,125 @@ function formatAnnouncementDate(iso) {
 function formatSignupCount(count) {
   const n = Number(count) || 0;
   return n === 1 ? "1 inscrito" : `${n} inscritos`;
+}
+
+function triggerPulse(el) {
+  if (!el) return;
+  el.classList.remove("pulse-update");
+  void el.offsetWidth;
+  el.classList.add("pulse-update");
+}
+
+function formatIcsDateUtc(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return (
+    date.getUTCFullYear() +
+    pad(date.getUTCMonth() + 1) +
+    pad(date.getUTCDate()) +
+    "T" +
+    pad(date.getUTCHours()) +
+    pad(date.getUTCMinutes()) +
+    pad(date.getUTCSeconds()) +
+    "Z"
+  );
+}
+
+function escapeIcsText(value) {
+  return String(value ?? "")
+    .replaceAll("\\", "\\\\")
+    .replaceAll("\r\n", "\\n")
+    .replaceAll("\n", "\\n")
+    .replaceAll("\r", "\\n")
+    .replaceAll(";", "\\;")
+    .replaceAll(",", "\\,");
+}
+
+function getEventDateRange(event) {
+  const parsed = event?.date ? new Date(event.date) : new Date();
+  const start = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const end = new Date(start.getTime() + DEFAULT_EVENT_DURATION_MINUTES * 60 * 1000);
+  return { start, end };
+}
+
+function buildGoogleCalendarUrl(event) {
+  const { start, end } = getEventDateRange(event);
+  const detailsParts = [];
+  if (event?.description) detailsParts.push(event.description);
+  if (event?.club) detailsParts.push(`Organiza: ${event.club}`);
+  if (typeof window !== "undefined" && window.location?.href) {
+    detailsParts.push(`Más detalles: ${window.location.href}`);
+  }
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: event?.title || "Evento SEA",
+    dates: `${formatIcsDateUtc(start)}/${formatIcsDateUtc(end)}`,
+    details: detailsParts.join("\n\n"),
+    location: event?.location || "",
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function downloadEventIcs(event) {
+  if (!event) return;
+  const { start, end } = getEventDateRange(event);
+  const safeId = String(event.id || "evento").replace(/[^a-zA-Z0-9_-]/g, "");
+  const detailsParts = [];
+  if (event.description) detailsParts.push(event.description);
+  if (event.club) detailsParts.push(`Organiza: ${event.club}`);
+  if (typeof window !== "undefined" && window.location?.href) {
+    detailsParts.push(`Más detalles: ${window.location.href}`);
+  }
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//SEA Avisos//Eventos Universitarios//ES",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${safeId}@sea-avisos`,
+    `DTSTAMP:${formatIcsDateUtc(new Date())}`,
+    `DTSTART:${formatIcsDateUtc(start)}`,
+    `DTEND:${formatIcsDateUtc(end)}`,
+    `SUMMARY:${escapeIcsText(event.title || "Evento SEA")}`,
+    `DESCRIPTION:${escapeIcsText(detailsParts.join("\n\n"))}`,
+    `LOCATION:${escapeIcsText(event.location || "")}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+
+  const blob = new Blob([`${lines.join("\r\n")}\r\n`], {
+    type: "text/calendar;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `sea-evento-${safeId}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  const ok = document.execCommand("copy");
+  textarea.remove();
+  if (!ok) {
+    throw new Error("No se pudo copiar al portapapeles.");
+  }
 }
 
 function showToast(message, variant = "default") {
@@ -313,8 +449,15 @@ function initEventPage() {
   const descriptionEl = document.getElementById("event-description");
   const directWhatsappEl = document.getElementById("event-whatsapp-direct");
 
+  const openQrBtn = document.getElementById("btn-open-qr");
+  const eventGcalBtn = document.getElementById("event-gcal-btn");
+  const eventIcsBtn = document.getElementById("event-ics-btn");
+  const eventShareBtn = document.getElementById("event-share-btn");
+
   const liveCountEl = document.getElementById("live-signup-count");
   const uniBarEl = document.getElementById("event-uni-bar");
+  const attendanceDemoBarEl = document.getElementById("attendance-demo-bar");
+  const demoSignupBtn = document.getElementById("demo-signup-btn");
 
   const annCountEl = document.getElementById("announcements-count");
   const annListEl = document.getElementById("announcements-list");
@@ -329,9 +472,27 @@ function initEventPage() {
   const successMessageEl = document.getElementById("success-message");
   const successWhatsappBtn = document.getElementById("success-whatsapp-btn");
   const successNoWhatsappEl = document.getElementById("success-no-whatsapp");
+  const successGcalBtn = document.getElementById("success-gcal-btn");
+  const successIcsBtn = document.getElementById("success-ics-btn");
+
+  const qrModalEl = document.getElementById("qr-modal");
+  const qrModalTitleEl = document.getElementById("qr-modal-title");
+  const qrModalCloseEl = document.getElementById("qr-modal-close");
+  const qrImageEl = document.getElementById("qr-image");
+  const qrFallbackEl = document.getElementById("qr-fallback");
+  const qrUrlEl = document.getElementById("qr-url");
+  const qrCopyBtn = document.getElementById("qr-copy-btn");
+  const qrLiveCountEl = document.getElementById("qr-live-count");
+  const qrUniBarEl = document.getElementById("qr-uni-bar");
+  const qrDemoBarEl = document.getElementById("qr-demo-bar");
+  const qrDemoSignupBtn = document.getElementById("qr-demo-signup-btn");
 
   let currentEvent = null;
+  let lastSignupCount = null;
+  let lastFocusedBeforeModal = null;
   let isRefreshing = false;
+  let isSimulating = false;
+  let simCounter = 0;
   let refreshTimerId = null;
 
   function showFatalError(title, message) {
@@ -381,16 +542,47 @@ function initEventPage() {
         directWhatsappEl.classList.add("hidden");
       }
     }
+
+    const gcalUrl = buildGoogleCalendarUrl(ev);
+    if (eventGcalBtn) eventGcalBtn.href = gcalUrl;
+    if (successGcalBtn) successGcalBtn.href = gcalUrl;
+    if (qrModalTitleEl) qrModalTitleEl.textContent = ev.title || "Escanea para inscribirte";
   }
 
-  function renderAttendance(signupCount, byUniversity) {
+  function renderAttendance(signupCount, byUniversity, { announceIncrease = false } = {}) {
+    const nextCount = Number(signupCount) || 0;
+    const increased = lastSignupCount !== null && nextCount > lastSignupCount;
+    const delta = increased ? nextCount - lastSignupCount : 0;
+    lastSignupCount = nextCount;
+
+    const countLabel = formatSignupCount(nextCount);
+    const stackMarkup = buildUniversityStackMarkup(byUniversity, nextCount, {
+      compact: false,
+    });
+
     if (liveCountEl) {
-      liveCountEl.textContent = formatSignupCount(signupCount);
+      liveCountEl.textContent = countLabel;
     }
     if (uniBarEl) {
-      uniBarEl.innerHTML = buildUniversityStackMarkup(byUniversity, signupCount, {
-        compact: false,
-      });
+      uniBarEl.innerHTML = stackMarkup;
+    }
+    if (qrLiveCountEl) {
+      qrLiveCountEl.textContent = countLabel;
+    }
+    if (qrUniBarEl) {
+      qrUniBarEl.innerHTML = stackMarkup;
+    }
+
+    if (increased) {
+      triggerPulse(liveCountEl);
+      triggerPulse(qrLiveCountEl);
+      if (announceIncrease) {
+        const msg =
+          delta === 1
+            ? "Nueva inscripción recibida en directo."
+            : `+${delta} nuevas inscripciones en directo.`;
+        showToast(msg, "success");
+      }
     }
   }
 
@@ -440,7 +632,7 @@ function initEventPage() {
       .join("");
   }
 
-  async function refreshEvent({ silent = false } = {}) {
+  async function refreshEvent({ silent = false, announceIncrease = true } = {}) {
     if (!eventId || isRefreshing) return;
     isRefreshing = true;
 
@@ -452,7 +644,9 @@ function initEventPage() {
       currentEvent = data.event;
 
       renderEventHeader(data.event);
-      renderAttendance(data.signupCount, data.byUniversity);
+      renderAttendance(data.signupCount, data.byUniversity, {
+        announceIncrease: silent && announceIncrease,
+      });
       renderAnnouncements(data.announcements);
 
       if (heroLoadingEl) heroLoadingEl.classList.add("hidden");
@@ -469,6 +663,105 @@ function initEventPage() {
       }
     } finally {
       isRefreshing = false;
+    }
+  }
+
+  function openQrModal() {
+    if (!qrModalEl) return;
+    lastFocusedBeforeModal =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const pageUrl = window.location.href;
+    if (qrUrlEl) qrUrlEl.textContent = pageUrl;
+    if (qrFallbackEl) qrFallbackEl.classList.add("hidden");
+    if (qrImageEl) {
+      qrImageEl.classList.remove("hidden");
+      qrImageEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=${encodeURIComponent(
+        pageUrl
+      )}`;
+    }
+
+    qrModalEl.classList.remove("hidden");
+    qrModalCloseEl?.focus();
+  }
+
+  function closeQrModal() {
+    if (!qrModalEl || qrModalEl.classList.contains("hidden")) return;
+    qrModalEl.classList.add("hidden");
+    if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
+      lastFocusedBeforeModal.focus();
+    }
+    lastFocusedBeforeModal = null;
+  }
+
+  async function copyEventLink() {
+    try {
+      await copyTextToClipboard(window.location.href);
+      showToast("Enlace copiado al portapapeles", "success");
+    } catch {
+      showToast("No se pudo copiar el enlace.", "error");
+    }
+  }
+
+  async function shareEvent() {
+    const url = window.location.href;
+    const title = currentEvent?.title || "Evento SEA";
+    const text = currentEvent?.club
+      ? `${title} · ${currentEvent.club} (${formatEventDate(currentEvent.date)})`
+      : title;
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+
+    await copyEventLink();
+  }
+
+  async function simulateLiveSignup() {
+    if (!MOCK || !currentEvent || isSimulating) return;
+    isSimulating = true;
+
+    const demoButtons = [demoSignupBtn, qrDemoSignupBtn].filter(Boolean);
+    for (const btn of demoButtons) {
+      btn.disabled = true;
+      btn.textContent = "Simulando…";
+    }
+
+    try {
+      const otherUnis = UNIVERSITY_LIST.filter((u) => u.id !== currentEvent.university);
+      const pool = otherUnis.length > 0 ? otherUnis : UNIVERSITY_LIST;
+      const randomUni = pool[Math.floor(Math.random() * pool.length)];
+      const randomName = DEMO_STUDENTS[Math.floor(Math.random() * DEMO_STUDENTS.length)];
+      simCounter += 1;
+      const slug = randomName
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, ".")
+        .replace(/^\.|\.$/g, "");
+      const email = `${slug}.${Date.now()}.${simCounter}@alumnos.${randomUni.id}.es`;
+
+      await signup(eventId, {
+        name: randomName,
+        email,
+        university: randomUni.id,
+        channels: ["email", "whatsapp"],
+      });
+
+      await refreshEvent({ silent: true, announceIncrease: true });
+    } catch (err) {
+      showToast(err?.message || "No se pudo simular la inscripción.", "error");
+    } finally {
+      isSimulating = false;
+      for (const btn of demoButtons) {
+        btn.disabled = false;
+        btn.textContent = "Simular inscripción en directo";
+      }
     }
   }
 
@@ -590,7 +883,7 @@ function initEventPage() {
         const res = await signup(eventId, payload);
         showToast("Inscripción confirmada.", "success");
         showSuccessScreen(res, payload.channels);
-        refreshEvent({ silent: true });
+        refreshEvent({ silent: true, announceIncrease: false });
       } catch (err) {
         const msg = err?.message || "No se pudo completar la inscripción. Inténtalo de nuevo.";
         setFieldError("error-form", msg);
@@ -603,6 +896,52 @@ function initEventPage() {
       }
     });
   }
+
+  if (openQrBtn) {
+    openQrBtn.addEventListener("click", openQrModal);
+  }
+  if (qrModalCloseEl) {
+    qrModalCloseEl.addEventListener("click", closeQrModal);
+  }
+  if (qrModalEl) {
+    qrModalEl.addEventListener("click", (e) => {
+      if (e.target === qrModalEl) closeQrModal();
+    });
+  }
+  if (qrImageEl) {
+    qrImageEl.addEventListener("error", () => {
+      qrImageEl.classList.add("hidden");
+      if (qrFallbackEl) qrFallbackEl.classList.remove("hidden");
+    });
+  }
+  if (qrCopyBtn) {
+    qrCopyBtn.addEventListener("click", copyEventLink);
+  }
+  if (eventShareBtn) {
+    eventShareBtn.addEventListener("click", shareEvent);
+  }
+
+  const handleDownloadIcs = () => {
+    if (!currentEvent) return;
+    downloadEventIcs(currentEvent);
+    showToast("Archivo .ics descargado.", "success");
+  };
+  if (eventIcsBtn) eventIcsBtn.addEventListener("click", handleDownloadIcs);
+  if (successIcsBtn) successIcsBtn.addEventListener("click", handleDownloadIcs);
+
+  if (MOCK) {
+    if (attendanceDemoBarEl) attendanceDemoBarEl.classList.remove("hidden");
+    if (qrDemoBarEl) qrDemoBarEl.classList.remove("hidden");
+    if (demoSignupBtn) demoSignupBtn.addEventListener("click", simulateLiveSignup);
+    if (qrDemoSignupBtn) qrDemoSignupBtn.addEventListener("click", simulateLiveSignup);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && qrModalEl && !qrModalEl.classList.contains("hidden")) {
+      e.preventDefault();
+      closeQrModal();
+    }
+  });
 
   if (!eventId) {
     showFatalError(

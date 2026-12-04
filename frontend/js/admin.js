@@ -19,6 +19,13 @@ const state = {
   events: [],
   managed: null, // { eventId, adminCode, event, signups, byUniversity, announcements }
   lastWhatsappText: "",
+  qrModal: {
+    isOpen: false,
+    eventId: "",
+    publicUrl: "",
+    lastTotal: 0,
+    intervalId: null,
+  },
 };
 
 const els = {
@@ -46,6 +53,7 @@ const els = {
   managedUniChip: document.getElementById("managed-uni-chip"),
   managedEventTitle: document.getElementById("managed-event-title"),
   managedEventMeta: document.getElementById("managed-event-meta"),
+  showQrBtn: document.getElementById("show-qr-btn"),
   publicEventLink: document.getElementById("public-event-link"),
   metricTotal: document.getElementById("metric-total"),
   metricEmail: document.getElementById("metric-email"),
@@ -77,6 +85,20 @@ const els = {
   copyWhatsappBtn: document.getElementById("copy-whatsapp-btn"),
   sentAnnouncementsList: document.getElementById("sent-announcements-list"),
   sentAnnouncementsEmpty: document.getElementById("sent-announcements-empty"),
+
+  // QR Modal
+  qrModalBackdrop: document.getElementById("qr-modal-backdrop"),
+  qrModalTitle: document.getElementById("qr-modal-title"),
+  qrModalClose: document.getElementById("qr-modal-close"),
+  qrImage: document.getElementById("qr-image"),
+  qrFallback: document.getElementById("qr-fallback"),
+  qrUrl: document.getElementById("qr-url"),
+  qrCopyUrlBtn: document.getElementById("qr-copy-url-btn"),
+  qrLiveStats: document.getElementById("qr-live-stats"),
+  qrLiveTotal: document.getElementById("qr-live-total"),
+  qrUniStackBar: document.getElementById("qr-uni-stack-bar"),
+  qrUniLegend: document.getElementById("qr-uni-legend"),
+  qrLiveEmpty: document.getElementById("qr-live-empty"),
 
   // Toasts
   toastContainer: document.getElementById("toast-container"),
@@ -713,6 +735,184 @@ async function handleCopyWhatsapp() {
   }
 }
 
+function sumByUniversity(byUniversity) {
+  if (!byUniversity || typeof byUniversity !== "object") return 0;
+  return Object.values(byUniversity).reduce((acc, n) => acc + (Number(n) || 0), 0);
+}
+
+function triggerPulse(el) {
+  if (!el) return;
+  el.classList.remove("pulse-update");
+  void el.offsetWidth;
+  el.classList.add("pulse-update");
+}
+
+function renderQrLiveStats(total, byUniversity, { pulse = false } = {}) {
+  const safeTotal = Math.max(0, Number(total) || 0);
+  els.qrLiveTotal.textContent = `${safeTotal} ${safeTotal === 1 ? "inscrito" : "inscritos"}`;
+
+  const entries = Object.entries(byUniversity || {})
+    .filter(([, count]) => Number(count) > 0)
+    .sort((a, b) => Number(b[1]) - Number(a[1]));
+
+  if (entries.length === 0) {
+    els.qrUniStackBar.innerHTML = "";
+    els.qrUniLegend.innerHTML = "";
+    els.qrUniStackBar.classList.add("hidden");
+    els.qrUniLegend.classList.add("hidden");
+    els.qrLiveEmpty.classList.remove("hidden");
+  } else {
+    const sum = entries.reduce((acc, [, count]) => acc + Number(count), 0) || 1;
+    els.qrUniStackBar.innerHTML = entries
+      .map(([uniId, count]) => {
+        const uni = getUniversity(uniId);
+        const numericCount = Number(count);
+        const pct = ((numericCount / sum) * 100).toFixed(2);
+        return `<div class="uni-stack-segment" style="--uni: ${escapeHtml(
+          uni.color
+        )}; width: ${pct}%" title="${escapeHtml(uni.name)}: ${numericCount}"></div>`;
+      })
+      .join("");
+
+    els.qrUniLegend.innerHTML = entries
+      .map(([uniId, count]) => {
+        const uni = getUniversity(uniId);
+        const numericCount = Number(count);
+        return `<span class="uni-legend-item" style="--uni: ${escapeHtml(
+          uni.color
+        )}">${escapeHtml(uni.shortName)} · ${numericCount}</span>`;
+      })
+      .join("");
+
+    els.qrUniStackBar.setAttribute(
+      "aria-label",
+      entries
+        .map(([uniId, count]) => `${getUniversity(uniId).shortName}: ${Number(count)}`)
+        .join(", ")
+    );
+    els.qrUniStackBar.classList.remove("hidden");
+    els.qrUniLegend.classList.remove("hidden");
+    els.qrLiveEmpty.classList.add("hidden");
+  }
+
+  if (pulse) {
+    triggerPulse(els.qrLiveStats);
+  }
+}
+
+async function pollQrLiveStats() {
+  if (!state.qrModal.isOpen || !state.qrModal.eventId) return;
+  const targetEventId = state.qrModal.eventId;
+
+  try {
+    const detail = await getEvent(targetEventId);
+    if (!state.qrModal.isOpen || state.qrModal.eventId !== targetEventId) return;
+
+    const byUniversity =
+      detail?.byUniversity && typeof detail.byUniversity === "object"
+        ? detail.byUniversity
+        : {};
+    const serverTotal =
+      typeof detail?.event?.signupCount === "number"
+        ? detail.event.signupCount
+        : sumByUniversity(byUniversity);
+    const didIncrease = serverTotal > state.qrModal.lastTotal;
+
+    state.qrModal.lastTotal = serverTotal;
+    renderQrLiveStats(serverTotal, byUniversity, { pulse: didIncrease });
+
+    if (state.managed && state.managed.eventId === targetEventId) {
+      if (detail?.event) {
+        state.managed.event = detail.event;
+      }
+      state.managed.byUniversity = byUniversity;
+      els.metricTotal.textContent = String(serverTotal);
+      els.metricUnis.textContent = String(
+        Object.values(byUniversity).filter((n) => Number(n) > 0).length
+      );
+      renderUniversityBars(byUniversity);
+    }
+  } catch {
+    // Non-fatal: keep last known stats and retry on next tick
+  }
+}
+
+function stopQrPolling() {
+  if (state.qrModal.intervalId !== null) {
+    window.clearInterval(state.qrModal.intervalId);
+    state.qrModal.intervalId = null;
+  }
+}
+
+function openQrModal() {
+  if (!state.managed) return;
+  const { eventId, event, signups, byUniversity } = state.managed;
+  const publicUrl = new URL(`event.html?id=${encodeURIComponent(eventId)}`, window.location.href)
+    .href;
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=${encodeURIComponent(
+    publicUrl
+  )}`;
+
+  stopQrPolling();
+
+  const initialTotal =
+    typeof event.signupCount === "number"
+      ? Math.max(event.signupCount, signups.length)
+      : signups.length;
+
+  state.qrModal.isOpen = true;
+  state.qrModal.eventId = eventId;
+  state.qrModal.publicUrl = publicUrl;
+  state.qrModal.lastTotal = initialTotal;
+
+  els.qrModalTitle.textContent = event.title || "QR del evento";
+  els.qrUrl.textContent = publicUrl;
+  els.qrUrl.title = publicUrl;
+
+  els.qrFallback.classList.add("hidden");
+  els.qrImage.classList.remove("hidden");
+  els.qrImage.alt = `Código QR de inscripción para ${event.title || "el evento"}`;
+  els.qrImage.src = qrSrc;
+
+  renderQrLiveStats(initialTotal, byUniversity, { pulse: false });
+
+  els.qrModalBackdrop.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  els.qrModalClose.focus();
+
+  state.qrModal.intervalId = window.setInterval(pollQrLiveStats, 5000);
+}
+
+function closeQrModal() {
+  if (!state.qrModal.isOpen) return;
+  stopQrPolling();
+  state.qrModal.isOpen = false;
+  state.qrModal.eventId = "";
+  els.qrModalBackdrop.classList.add("hidden");
+  document.body.style.overflow = "";
+  if (els.showQrBtn) {
+    els.showQrBtn.focus();
+  }
+}
+
+async function handleCopyQrUrl() {
+  if (!state.qrModal.publicUrl) return;
+  try {
+    await navigator.clipboard.writeText(state.qrModal.publicUrl);
+    showToast("Enlace del evento copiado al portapapeles.", { variant: "success" });
+  } catch {
+    showToast("No se pudo copiar automáticamente. Selecciona el enlace debajo del QR.", {
+      variant: "error",
+    });
+  }
+}
+
+function handleDocumentKeydown(event) {
+  if (event.key === "Escape" && state.qrModal.isOpen) {
+    closeQrModal();
+  }
+}
+
 function init() {
   populateUniversitySelect();
   setDefaultEventDate();
@@ -728,6 +928,20 @@ function init() {
   els.announceForm.addEventListener("submit", handleSendAnnounce);
   els.sendRemindBtn.addEventListener("click", handleSendRemind);
   els.copyWhatsappBtn.addEventListener("click", handleCopyWhatsapp);
+
+  els.showQrBtn.addEventListener("click", openQrModal);
+  els.qrModalClose.addEventListener("click", closeQrModal);
+  els.qrModalBackdrop.addEventListener("click", (event) => {
+    if (event.target === els.qrModalBackdrop) {
+      closeQrModal();
+    }
+  });
+  els.qrCopyUrlBtn.addEventListener("click", handleCopyQrUrl);
+  els.qrImage.addEventListener("error", () => {
+    els.qrImage.classList.add("hidden");
+    els.qrFallback.classList.remove("hidden");
+  });
+  document.addEventListener("keydown", handleDocumentKeydown);
 }
 
 init();

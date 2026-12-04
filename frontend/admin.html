@@ -189,6 +189,64 @@
       .toast a:hover {
         color: var(--accent-soft);
       }
+
+      .qr-modal-title-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .qr-modal-title-group h2 {
+        font-size: 1.15rem;
+        line-height: 1.25;
+        word-break: break-word;
+      }
+
+      .qr-fallback {
+        width: 240px;
+        min-height: 160px;
+        padding: 18px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        border: 1px dashed var(--border-strong);
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        line-height: 1.45;
+      }
+
+      .qr-fallback strong {
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+      }
+
+      .qr-live-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .qr-live-count {
+        font-family: var(--font-mono);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .qr-live-subtitle {
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
     </style>
   </head>
   <body>
@@ -386,15 +444,20 @@
                   <h3 id="managed-event-title" class="card-title" style="margin-top: 8px"></h3>
                   <div id="managed-event-meta" class="card-meta" style="margin-top: 6px"></div>
                 </div>
-                <a
-                  id="public-event-link"
-                  class="btn btn-secondary"
-                  href="./event.html"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  Abrir página pública
-                </a>
+                <div class="btn-row">
+                  <button type="button" id="show-qr-btn" class="btn btn-secondary btn-sm">
+                    Mostrar QR del evento
+                  </button>
+                  <a
+                    id="public-event-link"
+                    class="btn btn-secondary btn-sm"
+                    href="./event.html"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Abrir página pública
+                  </a>
+                </div>
               </div>
 
               <div class="summary-strip" aria-label="Resumen de inscripciones">
@@ -555,6 +618,76 @@
         SEA Avisos · Comunicación coordinada entre los clubs universitarios de SEA.
       </div>
     </footer>
+
+    <div
+      id="qr-modal-backdrop"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="qr-modal-title-group">
+            <h2 id="qr-modal-title">QR del evento</h2>
+            <span class="live-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              EN DIRECTO
+            </span>
+          </div>
+          <button
+            type="button"
+            id="qr-modal-close"
+            class="modal-close"
+            aria-label="Cerrar ventana del código QR"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="qr-stage">
+          <div class="qr-frame">
+            <img
+              id="qr-image"
+              class="qr-image"
+              alt="Código QR para inscribirse al evento"
+              width="240"
+              height="240"
+            />
+            <div id="qr-fallback" class="qr-fallback hidden" role="status">
+              <strong>QR no disponible sin conexión</strong>
+              <span>Usa el enlace directo de abajo para abrir o compartir la inscripción.</span>
+            </div>
+          </div>
+
+          <div id="qr-url" class="qr-url" title="Enlace público del evento"></div>
+
+          <div class="btn-row">
+            <button type="button" id="qr-copy-url-btn" class="btn btn-primary btn-sm">
+              Copiar enlace
+            </button>
+          </div>
+
+          <div id="qr-live-stats" class="qr-live-stats" aria-live="polite">
+            <div class="qr-live-header">
+              <span id="qr-live-total" class="qr-live-count">0 inscritos</span>
+              <span class="qr-live-subtitle">Actualización automática cada 5 s</span>
+            </div>
+            <div
+              id="qr-uni-stack-bar"
+              class="uni-stack-bar"
+              role="img"
+              aria-label="Distribución de inscritos por universidad"
+            ></div>
+            <div id="qr-uni-legend" class="uni-legend"></div>
+            <p id="qr-live-empty" class="text-muted hidden" style="margin: 0; font-size: 0.85rem">
+              Aún no hay inscritos. Las barras subirán en directo cuando llegue la primera
+              inscripción.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div
       id="toast-container"

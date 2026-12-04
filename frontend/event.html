@@ -57,6 +57,26 @@
                 Abrir grupo de WhatsApp
               </a>
             </div>
+            <div class="action-bar" role="group" aria-label="Acciones rápidas del evento">
+              <button id="btn-open-qr" type="button" class="btn btn-secondary btn-sm">
+                Mostrar QR
+              </button>
+              <a
+                id="event-gcal-btn"
+                class="btn btn-secondary btn-sm"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Añadir a Google Calendar
+              </a>
+              <button id="event-ics-btn" type="button" class="btn btn-secondary btn-sm">
+                Descargar .ics
+              </button>
+              <button id="event-share-btn" type="button" class="btn btn-secondary btn-sm">
+                Compartir evento
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -78,13 +98,25 @@
           <div class="container">
             <article class="card">
               <div class="section-header">
-                <h2 id="attendance-heading">Asistencia por universidad</h2>
+                <div class="btn-row">
+                  <h2 id="attendance-heading">Asistencia por universidad</h2>
+                  <span class="live-pill">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    EN DIRECTO
+                  </span>
+                </div>
                 <span id="live-signup-count" class="mono" aria-live="polite">0 inscritos</span>
               </div>
               <div id="event-uni-bar"></div>
               <p class="field-hint">
                 Los contadores y avisos se actualizan automáticamente cada 5 segundos.
               </p>
+              <div id="attendance-demo-bar" class="demo-bar hidden">
+                <span>Modo simulación local</span>
+                <button id="demo-signup-btn" type="button" class="btn btn-secondary btn-sm">
+                  Simular inscripción en directo
+                </button>
+              </div>
             </article>
           </div>
         </section>
@@ -204,6 +236,20 @@
                 El club todavía no ha añadido un enlace al grupo de WhatsApp para este evento.
               </p>
               <div class="btn-row">
+                <a
+                  id="success-gcal-btn"
+                  class="btn btn-secondary btn-sm"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Añadir a Google Calendar
+                </a>
+                <button id="success-ics-btn" type="button" class="btn btn-secondary btn-sm">
+                  Descargar .ics
+                </button>
+              </div>
+              <div class="btn-row">
                 <a class="btn btn-secondary" href="index.html">Ver más eventos</a>
               </div>
             </article>
@@ -217,6 +263,71 @@
         SEA Avisos · Comunicación entre los 7 clubs universitarios de la SEA
       </div>
     </footer>
+
+    <div
+      id="qr-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="btn-row">
+            <h2 id="qr-modal-title">Escanea para inscribirte</h2>
+            <span class="live-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              EN DIRECTO
+            </span>
+          </div>
+          <button
+            id="qr-modal-close"
+            type="button"
+            class="modal-close"
+            aria-label="Cerrar ventana de código QR"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="qr-stage">
+          <div class="qr-frame">
+            <img
+              id="qr-image"
+              class="qr-image"
+              width="240"
+              height="240"
+              alt="Código QR para inscribirse al evento"
+            />
+            <p id="qr-fallback" class="text-muted hidden">
+              No se ha podido cargar la imagen del QR sin conexión. Comparte el enlace de abajo.
+            </p>
+          </div>
+
+          <div id="qr-url" class="qr-url"></div>
+
+          <div class="btn-row">
+            <button id="qr-copy-btn" type="button" class="btn btn-secondary btn-sm">
+              Copiar enlace
+            </button>
+          </div>
+
+          <div class="qr-live-stats">
+            <div class="section-header">
+              <strong>Asistencia en directo</strong>
+              <span id="qr-live-count" class="mono" aria-live="polite">0 inscritos</span>
+            </div>
+            <div id="qr-uni-bar"></div>
+            <div id="qr-demo-bar" class="demo-bar hidden">
+              <span>Modo simulación local</span>
+              <button id="qr-demo-signup-btn" type="button" class="btn btn-secondary btn-sm">
+                Simular inscripción en directo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
