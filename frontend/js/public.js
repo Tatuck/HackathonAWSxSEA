@@ -87,6 +87,16 @@ function formatAnnouncementDate(iso) {
   }).format(parsed);
 }
 
+function formatDateBadge(iso) {
+  if (!iso) return { month: "PRÓX", day: "--" };
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return { month: "PRÓX", day: "--" };
+  const monthRaw = new Intl.DateTimeFormat("es-ES", { month: "short" }).format(parsed);
+  const month = monthRaw.replace(/\.$/, "").toUpperCase();
+  const day = String(parsed.getDate());
+  return { month, day };
+}
+
 function formatSignupCount(count) {
   const n = Number(count) || 0;
   return n === 1 ? "1 inscrito" : `${n} inscritos`;
@@ -315,7 +325,11 @@ function initFeedPage() {
       btn.className = "filter-pill";
       btn.dataset.uni = uni.id;
       btn.style.setProperty("--uni", uni.color);
-      btn.textContent = uni.shortName;
+      const dot = document.createElement("span");
+      dot.className = "filter-dot";
+      dot.setAttribute("aria-hidden", "true");
+      btn.appendChild(dot);
+      btn.appendChild(document.createTextNode(uni.shortName));
       btn.title = uni.name;
       const isActive = selectedUniversity === uni.id;
       if (isActive) btn.classList.add("active");
@@ -370,14 +384,18 @@ function initFeedPage() {
         const count = Number(ev.signupCount) || 0;
         const stackHtml = buildUniversityStackMarkup(ev.byUniversity, count, { compact: true });
         const href = `event.html?id=${encodeURIComponent(ev.id)}`;
+        const badge = formatDateBadge(ev.date);
 
         return `
-          <a class="card event-card" href="${href}">
-            <div class="event-card-top">
-              ${buildDateTile(ev.date)}
-              <div>
+          <a class="card event-card card-ticket" style="--uni: ${escapeHtml(uni.color)}" href="${href}">
+            <div class="card-top-row">
+              <div class="card-header">
                 <span class="uni-chip" style="--uni: ${escapeHtml(uni.color)}">${escapeHtml(uni.shortName)}</span>
-                <span class="event-club">${escapeHtml(ev.club)}</span>
+                <span class="event-club text-muted mono">${escapeHtml(ev.club)}</span>
+              </div>
+              <div class="date-badge" aria-hidden="true">
+                <span class="date-badge-month">${escapeHtml(badge.month)}</span>
+                <span class="date-badge-day">${escapeHtml(badge.day)}</span>
               </div>
             </div>
             <h3 class="card-title">${escapeHtml(ev.title)}</h3>
@@ -388,7 +406,7 @@ function initFeedPage() {
             ${stackHtml}
             <div class="card-footer">
               <span class="mono">${escapeHtml(formatSignupCount(count))}</span>
-              <span class="card-cta">Ver evento <span aria-hidden="true">→</span></span>
+              <span class="card-cta">Ver detalles y apuntarse <span class="card-arrow" aria-hidden="true">→</span></span>
             </div>
           </a>
         `;

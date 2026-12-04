@@ -100,16 +100,19 @@
       </section>
 
       <div id="event-body" class="hidden">
-        <div class="container event-layout">
-          <div class="event-main">
-            <section aria-labelledby="attendance-heading">
-              <article class="card">
+        <section class="section">
+          <div class="container event-layout">
+            <div class="event-main-col">
+              <article class="card" aria-labelledby="attendance-heading">
                 <div class="section-header">
-                  <div>
-                    <span class="section-kicker live-dot">En directo</span>
+                  <div class="btn-row">
                     <h2 id="attendance-heading">Asistencia por universidad</h2>
+                    <span class="live-pill">
+                      <span class="live-dot" aria-hidden="true"></span>
+                      EN DIRECTO
+                    </span>
                   </div>
-                  <span id="live-signup-count" class="attendance-total" aria-live="polite">0 inscritos</span>
+                  <span id="live-signup-count" class="attendance-total mono" aria-live="polite">0 inscritos</span>
                 </div>
                 <div id="event-uni-bar"></div>
                 <p class="field-hint">
@@ -122,82 +125,85 @@
                   </button>
                 </div>
               </article>
-            </section>
 
-            <section aria-labelledby="announcements-heading">
-              <div class="section-header">
-                <h2 id="announcements-heading">Avisos del club</h2>
-                <span id="announcements-count" class="text-muted mono"></span>
-              </div>
-              <ol id="announcements-list" class="announcement-list"></ol>
-              <div id="announcements-empty" class="empty-state hidden">
-                Todavía no hay avisos para este evento. Si el club publica un cambio de aula o un
-                recordatorio, aparecerá aquí al instante.
-              </div>
-            </section>
+              <article class="card" aria-labelledby="announcements-heading">
+                <div class="section-header">
+                  <h2 id="announcements-heading">Avisos del club</h2>
+                  <span id="announcements-count" class="text-muted mono"></span>
+                </div>
+                <ol id="announcements-list" class="announcement-list"></ol>
+                <div id="announcements-empty" class="empty-state hidden">
+                  Todavía no hay avisos para este evento. Si el club publica un cambio de aula o un
+                  recordatorio, aparecerá aquí al instante.
+                </div>
+              </article>
+            </div>
+
+            <aside id="signup-section" class="event-side-col event-aside" aria-labelledby="signup-heading">
+              <article class="card signup-panel">
+                <div class="signup-panel-head">
+                  <h2 id="signup-heading">Inscripción al evento</h2>
+                  <p>Recibirás confirmación con .ics y acceso al grupo de WhatsApp.</p>
+                </div>
+
+                <div class="signup-panel-body">
+                  <div id="signup-card">
+                    <div id="signup-gate" aria-live="polite"></div>
+                    <div id="error-form" class="field-error" role="alert"></div>
+                  </div>
+
+                  <div id="signup-success" class="success-card hidden" aria-live="polite">
+                    <div class="confetti-wrap" aria-hidden="true">
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                      <span class="confetti-piece"></span>
+                    </div>
+                    <h2>¡Estás dentro!</h2>
+                    <p id="success-message">Te hemos enviado la confirmación a tu correo.</p>
+                    <a
+                      id="success-whatsapp-btn"
+                      class="btn btn-whatsapp btn-lg hidden"
+                      href="#"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Únete al grupo de WhatsApp del evento
+                    </a>
+                    <p id="success-no-whatsapp" class="text-muted hidden">
+                      El club todavía no ha añadido un enlace al grupo de WhatsApp para este evento.
+                    </p>
+                    <div class="btn-row">
+                      <a
+                        id="success-gcal-btn"
+                        class="btn btn-secondary btn-sm"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Añadir a Google Calendar
+                      </a>
+                      <button id="success-ics-btn" type="button" class="btn btn-secondary btn-sm">
+                        Descargar .ics
+                      </button>
+                    </div>
+                    <div class="btn-row">
+                      <a class="btn btn-secondary" href="index.html">Ver más eventos</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </aside>
           </div>
-
-          <aside id="signup-section" class="event-aside" aria-labelledby="signup-heading">
-            <article id="signup-card" class="card">
-              <h2 id="signup-heading">Inscripción al evento</h2>
-              <p class="text-muted">
-                Recibirás en tu correo universitario la confirmación con archivo de calendario (.ics) y
-                solo los avisos de este evento.
-              </p>
-
-              <div id="signup-gate" aria-live="polite"></div>
-              <div id="error-form" class="field-error" role="alert"></div>
-            </article>
-
-            <article id="signup-success" class="success-card hidden" aria-live="polite">
-              <div class="confetti-wrap" aria-hidden="true">
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-                <span class="confetti-piece"></span>
-              </div>
-              <h2>¡Estás dentro!</h2>
-              <p id="success-message">Te hemos enviado la confirmación a tu correo.</p>
-              <a
-                id="success-whatsapp-btn"
-                class="btn btn-whatsapp btn-lg hidden"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Únete al grupo de WhatsApp del evento
-              </a>
-              <p id="success-no-whatsapp" class="text-muted hidden">
-                El club todavía no ha añadido un enlace al grupo de WhatsApp para este evento.
-              </p>
-              <div class="btn-row">
-                <a
-                  id="success-gcal-btn"
-                  class="btn btn-secondary btn-sm"
-                  href="#"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Añadir a Google Calendar
-                </a>
-                <button id="success-ics-btn" type="button" class="btn btn-secondary btn-sm">
-                  Descargar .ics
-                </button>
-              </div>
-              <div class="btn-row">
-                <a class="btn btn-secondary" href="index.html">Ver más eventos</a>
-              </div>
-            </article>
-          </aside>
-        </div>
+        </section>
       </div>
     </main>
 

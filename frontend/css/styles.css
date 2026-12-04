@@ -835,6 +835,71 @@ a.card:hover .card-cta span {
   color: var(--ink-subtle);
 }
 
+.card-ticket {
+  position: relative;
+  overflow: hidden;
+  border-top: 4px solid var(--uni, var(--accent));
+}
+
+.card.card-ticket:hover,
+.card.card-ticket:focus-visible,
+.card-ticket:hover,
+.card-ticket:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--uni, var(--accent));
+  box-shadow: var(--shadow-md);
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.date-badge {
+  flex-shrink: 0;
+  min-width: 56px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  text-align: center;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-badge-month {
+  display: block;
+  padding: 3px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--surface);
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.date-badge-day {
+  display: block;
+  padding: 5px 6px 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.card-arrow {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.card-ticket:hover .card-arrow,
+.card-ticket:focus-visible .card-arrow {
+  transform: translateX(4px);
+}
+
 .site-footer {
   margin-top: 56px;
   padding-block: 28px;
@@ -886,12 +951,34 @@ a.card:hover .card-cta span {
   flex-shrink: 0;
 }
 
+.filter-dock {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.filter-dock .filter-bar {
+  margin: 0;
+}
+
 .filter-bar {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 24px;
+}
+
+.filter-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--uni, var(--ink));
+  flex-shrink: 0;
 }
 
 .filter-pill {
@@ -928,6 +1015,10 @@ a.card:hover .card-cta span {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--inv-ink);
+}
+
+.filter-pill.active .filter-dot {
+  background: #ffffff;
 }
 
 /* ==========================================================================
@@ -2336,6 +2427,76 @@ a.card:hover .card-cta span {
 }
 
 /* ==========================================================================
+   Event 2-Column Sticky Layout & Signup Panel
+   ========================================================================== */
+
+.event-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.event-main-col {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.event-side-col {
+  min-width: 0;
+}
+
+.card.signup-panel,
+.signup-panel {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.signup-panel-head {
+  background: var(--ink);
+  color: #ffffff;
+  padding: 20px 24px;
+  border-bottom: 3px solid var(--accent);
+}
+
+.signup-panel-head h2 {
+  color: #ffffff;
+  margin: 0 0 4px;
+}
+
+.signup-panel-head p {
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.signup-panel-body {
+  padding: 22px 24px 24px;
+}
+
+@media (min-width: 960px) {
+  .event-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+    gap: 28px;
+  }
+
+  .event-side-col {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+.uni-legend,
+.bar-value,
+#event-signup-count,
+#qr-signup-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
    Reduced Motion
    ========================================================================== */
 
@@ -2350,6 +2511,15 @@ a.card:hover .card-cta span {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .card.card-ticket:hover,
+  .card.card-ticket:focus-visible,
+  .card-ticket:hover,
+  .card-ticket:focus-visible,
+  .card-ticket:hover .card-arrow,
+  .card-ticket:focus-visible .card-arrow {
+    transform: none;
   }
 
   .confetti-piece {
