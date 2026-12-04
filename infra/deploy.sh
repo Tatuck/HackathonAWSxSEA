@@ -142,6 +142,18 @@ else
   log "Permiso público ya existía (o no se pudo añadir; revisa si la URL da 403)"
 fi
 
+# Desde finales de 2025 la Function URL pública también necesita lambda:InvokeFunction
+if aws lambda add-permission \
+    --function-name "$FUNCTION" \
+    --statement-id public-invoke \
+    --action lambda:InvokeFunction \
+    --principal '*' \
+    --invoked-via-function-url >/dev/null 2>&1; then
+  log "Permiso lambda:InvokeFunction añadido"
+else
+  log "Permiso lambda:InvokeFunction ya existía (o no se pudo añadir)"
+fi
+
 # Quita la barra final para que el front concatene rutas sin '//'
 API_URL="${API_URL%/}"
 
