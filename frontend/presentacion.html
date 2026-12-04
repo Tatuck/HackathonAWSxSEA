@@ -108,9 +108,9 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
 
 /* ---------- 1 · Portada ---------- */
 #s1 { display: grid; grid-template-columns: 7fr 6fr; gap: 80px; align-items: center; }
-#s1 h1 { font-size: 132px; letter-spacing: -0.045em; line-height: .95; }
+#s1 h1 { font-size: 100px; letter-spacing: -0.045em; line-height: .95; }
 #s1 h1 em { font-style: normal; background: var(--orange); padding: 0 .12em; box-shadow: 8px 8px 0 var(--ink); }
-#s1 .lede { font-size: 30px; line-height: 1.35; margin: 40px 0 0; max-width: 760px; }
+#s1 .lede { font-size: 28px; line-height: 1.35; margin: 36px 0 0; max-width: 760px; }
 #s1 .lede strong { font-weight: 600; }
 .board { padding: 40px; display: grid; gap: 34px; }
 .board .row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2f3946; padding-bottom: 26px; }
@@ -227,7 +227,7 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
 .chart { padding: 34px 40px 26px; }
 .chart .ttl { font-family: var(--mono); font-size: 18px; font-weight: 600; margin-bottom: 18px; display: flex; justify-content: space-between; }
 .chart .ttl span { color: var(--muted); font-weight: 400; }
-.bars { display: flex; align-items: flex-end; gap: 22px; height: 250px; border-bottom: 2px solid var(--ink); }
+.bars { display: flex; align-items: flex-end; gap: 22px; height: 230px; margin-top: 44px; border-bottom: 2px solid var(--ink); }
 .bars .b { flex: 1; position: relative; height: 0; transition: height 1s var(--ease); transition-delay: calc(var(--d) * 1s + .4s); }
 #s6.on .bars .b { height: var(--h); }
 .bars .b span { position: absolute; top: -32px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 20px; font-weight: 600; }
@@ -262,14 +262,15 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
 .svc i { width: 14px; align-self: stretch; flex: none; }
 
 /* ---------- 8 · Cierre ---------- */
-#s8 { display: grid; grid-template-rows: 1fr auto; padding: 0; }
-.fin { display: grid; grid-template-columns: 1fr 1fr; }
+#s8 { display: grid; grid-template-rows: minmax(0, 1fr) 80px; padding: 0; }
+.fin .kicker::before { background: var(--ink); }
+.fin { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
 .fin .l { padding: 80px; display: flex; flex-direction: column; justify-content: center; }
-.fin .l h1 { font-size: 120px; letter-spacing: -0.045em; }
+.fin .l h1 { font-size: 96px; letter-spacing: -0.045em; }
 .fin .l p { font-size: 30px; line-height: 1.35; margin: 30px 0 0; max-width: 640px; }
 .fin .r { padding: 80px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
-.fin .r .seg { font-size: 120px; }
-.url { font-family: var(--mono); font-size: 22px; color: #fff; word-break: break-all; line-height: 1.4; border-top: 1px solid #2f3946; padding-top: 28px; }
+.fin .r .seg { font-size: 110px; }
+.url { font-family: var(--mono); font-size: 19px; color: #fff; word-break: break-all; line-height: 1.4; border-top: 1px solid #2f3946; padding-top: 28px; }
 .url b { display: block; color: var(--orange); font-size: 15px; letter-spacing: .08em; margin-bottom: 6px; font-weight: 600; }
 .ribbon { height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: var(--red); color: #fff; font-family: var(--mono); font-size: 20px; font-weight: 600; }
 .ribbon .unis { margin: 0; gap: 10px; }
@@ -535,7 +536,6 @@ const EVENTS = [
   { d: "06·12", h: "18:30", uni: "cunef", club: "CUNEF Entrepreneurship Club", t: "Venture Capital & Fintech Night", n: "38", mix: ["cunef", "icade", "uc3m", "ucm"] },
   { d: "07·12", h: "17:30", uni: "uc3m", club: "UC3M Start & Cloud Club", t: "Taller práctico: Despliegue Serverless en AWS", n: "42", mix: ["uc3m", "upm", "ucm", "uem"], chg: true },
   { d: "08·12", h: "17:00", uni: "icade", club: "Club de Robótica ICAI", t: "Taller de robótica: tu primer robot con ROS 2", n: "26", mix: ["icade", "upm", "ucjc"] },
-  { d: "09·12", h: "19:00", uni: "upm", club: "UPM Builders Society", t: "Demo Day: Prototipos de IA Aplicada", n: "51", mix: ["upm", "uc3m", "uem", "cunef", "ucm"] },
 ];
 $("#evs").innerHTML = EVENTS.map((e, i) => `
   <div class="ev a l ${e.chg ? "is-chg" : ""}" style="--d:${0.35 + i * 0.18}">
