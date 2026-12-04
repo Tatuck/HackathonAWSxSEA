@@ -1,0 +1,228 @@
+/* SEA Avisos · mundo visual "marcador de siete segmentos" sobre la retícula del reto.
+   Se carga DESPUÉS de styles.css y lo sobrescribe. Base común de las 4 páginas:
+   tokens, retícula de 80 px, tipografía del reto, bloques, botones, campos y dígitos LED.
+   Cada página añade su propio css/page-*.css detrás de este. */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --u: 80px;
+  --paper: #ffffff;
+  --grid: #dedee3;
+  --ink: #161d26;
+  --line: rgba(22, 29, 38, 0.35);
+  --muted: #3f4753;
+  --muted-dk: #c4cad4;
+  --orange: #ff9900;
+  --red: #ff462e;
+  --blue: #42b4ff;
+  --seg-on: #ff9900;
+  --seg-off: #26303c;
+  --seg-red: #ff462e;
+
+  /* Mapeo a los tokens de styles.css para que todo herede el mundo */
+  --bg: var(--paper);
+  --surface: #f4f4f6;
+  --surface-elevated: var(--paper);
+  --ink-muted: var(--muted);
+  --ink-subtle: #5b6370;
+  --border: var(--grid);
+  --border-strong: var(--line);
+  --accent: var(--orange);
+  --accent-hover: #f08c00;
+  --accent-soft: #fff3e0;
+  --accent-border: var(--orange);
+  --accent-ink: var(--ink);
+  --inv-bg: var(--ink);
+  --inv-surface: #1f2833;
+  --inv-border: #2f3946;
+  --inv-ink: #ffffff;
+  --inv-muted: var(--muted-dk);
+  --danger: #c42a14;
+  --font-mono: 'Noto Sans Mono', ui-monospace, Menlo, monospace;
+  --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-mono);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;
+  --shadow-sm: none;
+  --shadow-md: 0 10px 24px -14px rgba(22, 29, 38, 0.45);
+  --shadow-lg: 0 18px 40px -20px rgba(22, 29, 38, 0.55);
+  --container-max: calc(16 * var(--u));
+}
+
+@media (max-width: 1023px) { :root { --u: 64px; } }
+@media (max-width: 639px) { :root { --u: 48px; } }
+
+/* ---------- Papel cuadriculado ---------- */
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--u) var(--u);
+  background-position: center 0;
+}
+
+::selection { background: var(--orange); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 0; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  color: inherit;
+}
+h1 { font-size: clamp(32px, 3.8vw, 56px); }
+h2 { font-size: clamp(24px, 2.4vw, 34px); }
+h3 { font-size: 22px; line-height: 1.2; }
+
+.container { max-width: var(--container-max); padding-inline: 16px; }
+
+/* ---------- Bloque: celdas enteras con filete ---------- */
+.blk, .card {
+  background: var(--paper);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.blk-ink { background: var(--ink); color: #fff; outline-color: var(--ink); }
+.blk-ink h1, .blk-ink h2, .blk-ink h3 { color: #fff; }
+.blk-orange { background: var(--orange); color: var(--ink); outline-color: var(--ink); }
+.blk-red { background: var(--red); color: #fff; outline-color: var(--red); }
+
+a.card:hover, .card-link:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* ---------- Cabecera y pie ---------- */
+.site-header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.nav { min-height: var(--u); }
+.nav-brand { font-family: var(--font-mono); font-weight: 600; font-size: 17px; letter-spacing: 0; }
+.nav-brand::before { border-radius: 0; background: var(--ink); color: var(--orange); }
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 0;
+  color: var(--ink);
+}
+.nav-link:hover { background: transparent; text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nav-link.active { background: transparent; box-shadow: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nav-link.active::after { display: none; }
+
+.site-footer {
+  background: var(--ink);
+  color: var(--muted-dk);
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+.site-footer a { color: #fff; }
+.site-footer::before {
+  content: 'Hackathon AWS x SEA';
+  display: block;
+  margin: -28px 0 24px;
+  padding: 14px 16px;
+  background: var(--red);
+  color: #fff;
+  text-align: center;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  min-height: 48px;
+  box-shadow: none;
+}
+.btn-primary { background: var(--orange); border-color: var(--ink); color: var(--ink); }
+.btn-primary:hover:not(:disabled) { background: var(--orange); border-color: var(--ink); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+.btn-secondary { background: var(--paper); border-color: var(--ink); color: var(--ink); }
+.btn-secondary:hover:not(:disabled) { background: var(--paper); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+.btn:active:not(:disabled) { transform: translate(0, 0); box-shadow: none; }
+.btn-ai { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ---------- Campos ---------- */
+.input, .select, .textarea, .checkbox-pill {
+  border-radius: 0;
+  border: 1px solid var(--ink);
+  font-family: var(--font-sans);
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--blue); }
+.field label, .field-label { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+
+/* ---------- Chips, etiquetas, avisos ---------- */
+.uni-chip, .filter-pill, .badge, .badge-info, .badge-change, .badge-reminder, .channel-tag {
+  border-radius: 0;
+  font-family: var(--font-mono);
+}
+.uni-chip::before { border-radius: 0; }
+.filter-pill { border-color: var(--ink); }
+.filter-pill.active { background: var(--ink); color: #fff; }
+.badge-change { background: var(--red); color: #fff; border-color: var(--red); }
+.empty-state { border-radius: 0; border: 1px dashed var(--ink); background: var(--paper); }
+.toast { border-radius: 0; font-family: var(--font-mono); }
+.table-wrap { border-radius: 0; border-color: var(--ink); }
+.data-table th { font-family: var(--font-mono); background: var(--ink); color: #fff; }
+
+/* Sello de cambio (raise "cereal aisle"): para eventos con un aviso de cambio */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 2px solid var(--red);
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  background: var(--paper);
+}
+
+/* ---------- Dígitos de siete segmentos (ver js/segments.js) ---------- */
+.seg {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.14em;
+  font-size: 48px; /* la altura del dígito = 1em */
+  line-height: 1;
+  vertical-align: bottom;
+}
+.seg svg { height: 1em; width: auto; overflow: visible; display: block; }
+.seg .s-on { fill: var(--seg-on); }
+.seg .s-off { fill: var(--seg-off); }
+.seg-red .s-on { fill: var(--seg-red); }
+.seg-on-paper .s-off { fill: #ebebef; }
+.seg-on-paper .s-on { fill: var(--ink); }
+.seg-label {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-dk);
+}
+/* Parpadeo de "reloj sin poner en hora" para un cambio pendiente o recién llegado */
+.seg-blink .s-on { animation: seg-blink 1s steps(1, end) infinite; }
+@keyframes seg-blink { 50% { fill: var(--seg-off); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-blink .s-on { animation: none; }
+}

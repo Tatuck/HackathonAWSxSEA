@@ -10,6 +10,8 @@
     />
     <meta name="theme-color" content="#ff9900" />
     <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="css/world.css" />
+    <link rel="stylesheet" href="css/page-admin.css" />
     <style>
       .skip-link {
         position: absolute;
@@ -108,7 +110,6 @@
         border-radius: var(--radius-md);
         background: var(--surface);
         border: 1px solid var(--border);
-        border-left: 3px solid var(--accent);
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -266,18 +267,17 @@
       <section class="page-hero" data-enter>
         <div class="container admin-hero-grid">
           <div>
-            <div class="page-hero-eyebrow">SEA · Panel de clubs</div>
             <h1>Panel de organizadores</h1>
             <p class="page-hero-subtitle">
               Publica eventos abiertos a las siete universidades, revisa los inscritos por campus y
               envía avisos por correo con el texto listo para reenviar al grupo de WhatsApp.
             </p>
           </div>
-          <ol class="admin-hero-steps">
+          <ul class="admin-hero-steps">
             <li><a href="#heading-create">Crea el evento con tu código de organizador</a></li>
             <li><a href="#heading-manage">Carga los inscritos con ese código</a></li>
             <li>Envía avisos y recordatorios a quien se apuntó</li>
-          </ol>
+          </ul>
         </div>
       </section>
 
@@ -467,18 +467,18 @@
                 </div>
               </div>
 
-              <div class="summary-strip" aria-label="Resumen de inscripciones">
+              <div class="summary-strip blk blk-ink scoreboard" aria-label="Resumen de inscripciones">
                 <div class="metric-box">
-                  <span class="metric-label">Total inscritos</span>
                   <span id="metric-total" class="metric-value">0</span>
+                  <span class="seg-label">Total inscritos</span>
                 </div>
                 <div class="metric-box">
-                  <span class="metric-label">Con aviso por correo</span>
                   <span id="metric-email" class="metric-value">0</span>
+                  <span class="seg-label">Con aviso por correo</span>
                 </div>
                 <div class="metric-box">
-                  <span class="metric-label">Universidades</span>
                   <span id="metric-unis" class="metric-value">0</span>
+                  <span class="seg-label">Universidades</span>
                 </div>
               </div>
             </div>
@@ -573,6 +573,15 @@
                   ></textarea>
                 </div>
 
+                <div id="announce-preview" class="announce-preview blk" aria-live="polite">
+                  <div class="announce-preview-head">
+                    <span class="announce-preview-title">Así saldrá</span>
+                    <span id="announce-preview-state" class="announce-preview-state">Sin enviar</span>
+                  </div>
+                  <p id="announce-preview-type" class="announce-preview-type"></p>
+                  <p id="announce-preview-body" class="announce-preview-body"></p>
+                </div>
+
                 <p id="announce-form-error" class="field-error hidden" role="alert"></p>
 
                 <div class="btn-row">
@@ -588,7 +597,7 @@
               <div id="announce-result" class="result-box hidden" aria-live="polite">
                 <p id="announce-result-title" class="result-title"></p>
                 <div>
-                  <span class="field-hint">Vista previa lista para WhatsApp</span>
+                  <span class="field-hint">Texto listo para WhatsApp</span>
                   <pre id="whatsapp-preview" class="whatsapp-preview"></pre>
                 </div>
                 <div class="btn-row">
@@ -609,7 +618,7 @@
             </div>
 
             <div class="card">
-              <h3>Avisos enviados</h3>
+              <h3>Registro de avisos</h3>
               <ul id="sent-announcements-list" class="announcement-list"></ul>
               <div id="sent-announcements-empty" class="empty-state hidden">
                 Todavía no se ha enviado ningún aviso para este evento.

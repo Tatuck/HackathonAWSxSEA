@@ -10,6 +10,8 @@
     />
     <meta name="theme-color" content="#ff9900" />
     <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/world.css" />
+    <link rel="stylesheet" href="css/page-perfil.css" />
   </head>
   <body data-page="perfil">
     <a class="skip-link" href="#main">Saltar al contenido principal</a>
@@ -27,8 +29,7 @@
     <main id="main">
       <!-- Sin sesión -->
       <section id="profile-guest" class="section hidden" aria-labelledby="guest-heading">
-        <div class="container profile-guest">
-          <div class="page-hero-eyebrow">SEA · Perfil</div>
+        <div class="container profile-guest blk">
           <h1 id="guest-heading">Elige con qué perfil entrar</h1>
           <p class="page-hero-subtitle">
             Es una demo sin contraseña. Elige un perfil y verás su correo universitario, su teléfono y
@@ -40,15 +41,15 @@
 
       <!-- Con sesión -->
       <div id="profile-app" class="hidden">
-        <section class="page-hero" data-enter>
-          <div class="container profile-head">
+        <section class="profile-hero" data-enter>
+          <div class="container"><div class="profile-head blk blk-ink">
             <span id="profile-avatar"></span>
             <div>
-              <div class="page-hero-eyebrow">Mi perfil</div>
               <h1 id="profile-name" class="profile-name"></h1>
               <div id="profile-meta" class="profile-meta"></div>
             </div>
-          </div>
+            <div id="profile-stats" class="profile-stats" aria-live="polite"></div>
+          </div></div>
         </section>
 
         <section class="section">
@@ -89,6 +90,7 @@
               <form id="code-form" class="profile-form hidden" novalidate>
                 <div class="field">
                   <label for="verify-code">Código de 6 dígitos</label>
+                  <div class="otp-wrap">
                   <input
                     id="verify-code"
                     name="code"
@@ -97,14 +99,15 @@
                     autocomplete="one-time-code"
                     pattern="[0-9]{6}"
                     maxlength="6"
-                    placeholder="000000"
                     aria-describedby="verify-code-hint verify-code-error"
                     required
                   />
+                  <div id="otp-cells" class="otp-cells" aria-hidden="true"></div>
+                  </div>
                   <span id="verify-code-hint" class="field-hint"></span>
                   <span id="verify-code-error" class="field-error" role="alert"></span>
                 </div>
-                <div id="dev-code" class="dev-code hidden" role="status"></div>
+                <div id="dev-code" class="dev-code blk blk-ink hidden" role="status"></div>
                 <div class="btn-row">
                   <button id="confirm-code-btn" type="submit" class="btn btn-primary">Verificar</button>
                   <button id="resend-code-btn" type="button" class="btn btn-secondary">Reenviar código</button>

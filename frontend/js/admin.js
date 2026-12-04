@@ -9,6 +9,7 @@ import {
 } from "./api.js";
 import { UNIVERSITY_LIST, getUniversity } from "./universities.js";
 import { getUser } from "./session.js";
+import { segHTML } from "./segments.js";
 
 const ANN_TYPE_META = {
   info: { label: "Aviso general", badgeClass: "badge-info" },
@@ -455,13 +456,13 @@ function renderAnnouncementsList(announcements) {
       const meta = ANN_TYPE_META[type];
       const sentTo = typeof ann.sentTo === "number" ? ann.sentTo : 0;
       return `
-        <li class="announcement-item" data-type="${escapeHtml(type)}">
+        <li class="announcement-item trace-row" data-type="${escapeHtml(type)}">
           <div class="announcement-meta">
+            <span class="trace-when mono">${escapeHtml(formatShortDateEs(ann.createdAt))}</span>
             <span class="${meta.badgeClass}">${escapeHtml(meta.label)}</span>
-            <span class="mono">
-              ${escapeHtml(formatShortDateEs(ann.createdAt))} · ${sentTo} ${
-        sentTo === 1 ? "correo" : "correos"
-      }
+            <span class="trace-sent">
+              ${segHTML(String(sentTo), { label: `${sentTo} ${sentTo === 1 ? "correo" : "correos"}`, className: "seg-on-paper" })}
+              <span class="trace-sent-unit">${sentTo === 1 ? "correo" : "correos"}</span>
             </span>
           </div>
           <p class="announcement-body">${escapeHtml(ann.message)}</p>
@@ -497,9 +498,10 @@ function renderManagedEvent() {
   ).length;
   const representedUnis = Object.values(byUniversity).filter((n) => Number(n) > 0).length;
 
-  els.metricTotal.textContent = String(totalSignups);
-  els.metricEmail.textContent = String(emailSignups);
-  els.metricUnis.textContent = String(representedUnis);
+  els.metricTotal.innerHTML = segHTML(String(totalSignups), { label: `${totalSignups} inscritos` });
+  els.metricEmail.innerHTML = segHTML(String(emailSignups), { label: `${emailSignups} con aviso por correo` });
+  els.metricUnis.innerHTML = segHTML(String(representedUnis), { label: `${representedUnis} universidades` });
+  renderAnnouncePreview();
 
   renderUniversityBars(byUniversity);
   renderSignupsTable(signups);
@@ -616,6 +618,7 @@ async function handleAiDraft() {
     }
 
     els.announceMessage.value = bodyText;
+    renderAnnouncePreview();
     els.announceMessage.focus();
 
     const hints = [];
@@ -665,6 +668,32 @@ async function refreshManagedAnnouncements() {
   }
 }
 
+function renderAnnouncePreview({ sent = false } = {}) {
+  const preview = document.getElementById("announce-preview");
+  if (!preview) return;
+  const type = ANN_TYPE_META[els.announceType.value] ? els.announceType.value : "info";
+  const message = els.announceMessage.value.trim();
+  const stateEl = document.getElementById("announce-preview-state");
+  const isChange = type === "change";
+  const pending = !sent && message.length > 0;
+  preview.dataset.type = type;
+  preview.classList.toggle("is-change-pending", isChange && pending);
+  document.getElementById("announce-preview-type").textContent = ANN_TYPE_META[type].label;
+  document.getElementById("announce-preview-body").textContent =
+    message || "Escribe el mensaje y aquí verás lo que recibirán los inscritos.";
+  document.getElementById("announce-preview-body").classList.toggle("is-empty", !message);
+  if (sent) {
+    stateEl.className = "announce-preview-state";
+    stateEl.textContent = "Enviado";
+  } else if (isChange && pending) {
+    stateEl.className = "announce-preview-state stamp";
+    stateEl.innerHTML = `${segHTML("--:--", { label: "Cambio pendiente", className: "seg-red seg-blink" })} Cambio pendiente`;
+  } else {
+    stateEl.className = "announce-preview-state";
+    stateEl.textContent = pending ? "Sin enviar" : "Vacío";
+  }
+}
+
 async function handleSendAnnounce(event) {
   event.preventDefault();
   if (!state.managed) return;
@@ -693,6 +722,7 @@ async function handleSendAnnounce(event) {
     showToast("Aviso enviado correctamente.", { variant: "success" });
 
     els.announceMessage.value = "";
+    renderAnnouncePreview({ sent: true });
     els.aiNoteInput.value = "";
     els.aiDraftStatus.textContent = "";
     els.aiDraftStatus.classList.add("hidden");
@@ -966,6 +996,9 @@ function init() {
   els.aiDraftBtn.addEventListener("click", handleAiDraft);
   els.announceForm.addEventListener("submit", handleSendAnnounce);
   els.sendRemindBtn.addEventListener("click", handleSendRemind);
+  els.announceType.addEventListener("change", () => renderAnnouncePreview());
+  els.announceMessage.addEventListener("input", () => renderAnnouncePreview());
+  renderAnnouncePreview();
   els.copyWhatsappBtn.addEventListener("click", handleCopyWhatsapp);
 
   els.showQrBtn.addEventListener("click", openQrModal);

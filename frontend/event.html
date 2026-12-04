@@ -11,6 +11,8 @@
     <meta name="theme-color" content="#FF9900" />
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/event-extra.css" />
+    <link rel="stylesheet" href="css/world.css" />
+    <link rel="stylesheet" href="css/page-event.css" />
   </head>
   <body data-page="event">
     <a class="skip-link" href="#main">Saltar al contenido principal</a>
@@ -36,33 +38,40 @@
           </div>
 
           <div id="event-hero-content" class="hidden">
-            <div class="card-header">
-              <span id="event-uni-chip" class="uni-chip"></span>
-              <span id="event-club" class="text-muted"></span>
-              <span class="verified-seal" title="Solo estudiantes con correo universitario verificado pueden inscribirse">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-                Solo inscritos verificados
-              </span>
+            <div class="ev-board blk blk-ink">
+              <div class="ev-board-head">
+                <div class="ev-board-org">
+                  <span id="event-uni-chip" class="uni-chip"></span>
+                  <span id="event-club"></span>
+                  <span class="verified-seal" title="Solo estudiantes con correo universitario verificado pueden inscribirse">Solo inscritos verificados</span>
+                </div>
+                <h1 id="event-title"></h1>
+              </div>
+              <div class="ev-board-cells">
+                <div class="ev-cell"><span id="event-seg-date"></span><span class="seg-label">Día · mes</span></div>
+                <div class="ev-cell"><span id="event-seg-time"></span><span class="seg-label">Hora</span></div>
+                <div class="ev-cell ev-cell-days"><span id="event-seg-days"></span><span id="event-days-label" class="seg-label">Faltan días</span></div>
+              </div>
+              <div class="ev-board-foot">
+                <p class="ev-board-when"><span id="event-date"></span></p>
+                <p class="ev-board-place"><span id="event-location"></span></p>
+                <div class="btn-row ev-board-actions">
+                  <a id="event-signup-cta" href="#signup-section" class="btn btn-lg ev-cta">Inscribirme</a>
+                  <span id="event-already-badge" class="already-badge hidden">Ya estás inscrito</span>
+                  <a
+                    id="event-whatsapp-direct"
+                    class="btn btn-whatsapp btn-lg hidden"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Abrir grupo de WhatsApp
+                  </a>
+                </div>
+              </div>
             </div>
-            <h1 id="event-title"></h1>
-            <div class="event-hero-meta">
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="event-date"></span></span>
-              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="event-location"></span></span>
-            </div>
-            <p id="event-description" class="page-hero-subtitle"></p>
-            <div class="btn-row">
-              <a id="event-signup-cta" href="#signup-section" class="btn btn-primary btn-lg">Inscribirme al evento</a>
-              <span id="event-already-badge" class="already-badge hidden">✓ Ya estás inscrito</span>
-              <a
-                id="event-whatsapp-direct"
-                class="btn btn-whatsapp btn-lg hidden"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Abrir grupo de WhatsApp
-              </a>
-            </div>
+            <div id="event-latest-change" class="blk blk-red ev-change hidden" role="status"></div>
+            <p id="event-description" class="page-hero-subtitle ev-desc"></p>
             <div class="action-bar" role="group" aria-label="Acciones rápidas del evento">
               <button id="btn-open-qr" type="button" class="btn btn-secondary btn-sm">
                 Mostrar QR
@@ -103,7 +112,7 @@
         <section class="section">
           <div class="container event-layout">
             <div class="event-main-col">
-              <article class="card" aria-labelledby="attendance-heading">
+              <article class="card ev-attend" aria-labelledby="attendance-heading">
                 <div class="section-header">
                   <div class="btn-row">
                     <h2 id="attendance-heading">Asistencia por universidad</h2>
@@ -112,7 +121,10 @@
                       EN DIRECTO
                     </span>
                   </div>
-                  <span id="live-signup-count" class="attendance-total mono" aria-live="polite">0 inscritos</span>
+                  </div>
+                <div class="ev-count-board blk blk-ink">
+                  <span id="live-signup-seg"></span>
+                  <span id="live-signup-count" class="seg-label" aria-live="polite">0 inscritos</span>
                 </div>
                 <div id="event-uni-bar"></div>
                 <p class="field-hint">
@@ -126,7 +138,7 @@
                 </div>
               </article>
 
-              <article class="card" aria-labelledby="announcements-heading">
+              <article class="card ev-trace" aria-labelledby="announcements-heading">
                 <div class="section-header">
                   <h2 id="announcements-heading">Avisos del club</h2>
                   <span id="announcements-count" class="text-muted mono"></span>

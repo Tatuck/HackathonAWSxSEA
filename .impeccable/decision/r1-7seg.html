@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;width:1440px;height:900px;overflow:hidden;font-family:"Noto Sans",sans-serif;color:#161d26;
+background:#fff;background-image:linear-gradient(#dedee3 1px,transparent 1px),linear-gradient(90deg,#dedee3 1px,transparent 1px);background-size:80px 80px}
+nav{position:absolute;left:0;right:0;top:0;height:80px;background:#fff;border-bottom:1px solid #161d26;display:flex;align-items:center;justify-content:space-between;padding:0 80px;font-family:"Noto Sans Mono";font-weight:600}
+.h{position:absolute;left:80px;top:160px;width:560px;font-family:"Noto Sans Mono";font-weight:400;font-size:52px;line-height:1.1}
+.p{position:absolute;left:80px;top:400px;width:560px;font-size:19px}
+.board{position:absolute;left:720px;top:160px;width:640px;height:400px;background:#161d26;color:#fff;padding:32px;box-sizing:border-box}
+.board small{font-family:"Noto Sans Mono";color:#c4cad4;font-size:15px}
+.board h3{font-family:"Noto Sans Mono";font-weight:400;font-size:24px;margin:8px 0 20px}
+svg .on{fill:#ff9900}svg .off{fill:#26303c}svg .red{fill:#ff462e}
+.cta{position:absolute;left:720px;top:560px;width:320px;height:80px;background:#ff9900;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans Mono";font-weight:600;font-size:20px}
+.alert{position:absolute;left:1040px;top:560px;width:320px;height:80px;background:#ff462e;color:#fff;display:flex;align-items:center;padding:0 20px;box-sizing:border-box;font-family:"Noto Sans Mono";font-size:15px}
+.unis{position:absolute;left:80px;top:720px;width:1280px;height:80px;display:grid;grid-template-columns:repeat(7,1fr);outline:1px solid #161d26;background:#fff}
+.unis div{border-right:1px solid #dedee3;display:flex;align-items:center;gap:10px;padding:0 18px;font-family:"Noto Sans Mono";font-size:15px}
+.unis i{width:14px;height:14px}
+</style></head><body>
+<nav><span>SEA Avisos</span><span>Eventos &nbsp;&nbsp; Organizadores</span></nav>
+<div class="h">Eventos de los 7 clubs de la SEA, avisos que llegan</div>
+<div class="p">Te apuntas desde cualquier campus y solo te llegan los cambios de aula y recordatorios de tus eventos, por correo y WhatsApp.</div>
+<div class="board"><small>PRÓXIMO · UC3M Start &amp; Cloud Club</small><h3>Taller práctico: Despliegue Serverless en AWS</h3><div id="d"></div></div>
+<a class="cta">Inscribirme →</a><div class="alert">CAMBIO · Lab 2.1.C04, misma hora</div>
+<div class="unis"><div><i style="background:#1f3a93"></i>UC3M</div><div><i style="background:#0072ce"></i>UPM</div><div><i style="background:#8c1d40"></i>ICADE</div><div><i style="background:#e35205"></i>UCJC</div><div><i style="background:#b4182d"></i>UCM</div><div><i style="background:#00a19a"></i>UEM</div><div><i style="background:#111827"></i>CUNEF</div></div>
+<script>
+const M={0:"abcdef",1:"bc",2:"abdeg",3:"abcdg",4:"bcfg",5:"acdfg",6:"acdefg",7:"abc",8:"abcdefg",9:"abcdfg"};
+const S={a:"6,0 34,0 30,5 10,5",b:"35,1 40,6 38,30 33,27 35,6",c:"33,33 38,30 36,56 31,60 33,36",d:"4,61 30,61 34,66 0,66",e:"5,33 2,57 0,63 -2,58 1,30",f:"2,6 7,1 5,28 0,30",g:"6,29 32,29 35,32 32,35 4,35 1,32"};
+function dig(ch,x,on){let s="";for(const k in S){const lit=on&&(M[ch]||"").includes(k);s+=`<polygon transform="translate(${x},0) skewX(-6)" points="${S[k]}" class="${lit?'on':'off'}"/>`}return s}
+function row(str,y){let x=6,s="";for(const c of str){if(c===":"||c==="·"){s+=`<rect x="${x+4}" y="${y?18:18}" width="6" height="6" class="on"/><rect x="${x+4}" y="42" width="6" height="6" class="on"/>`;x+=22;continue}s+=dig(c,x,true);x+=48}return s}
+document.getElementById("d").innerHTML=`<svg width="580" height="80" viewBox="0 0 580 70">${row("0712:1730",0)}</svg><div style="display:flex;gap:40px;margin-top:22px;font-family:Noto Sans Mono;color:#c4cad4;font-size:14px"><span>DÍA·MES</span><span>HORA</span></div><svg width="300" height="80" viewBox="0 0 300 70" style="margin-top:16px">${row("03",0)}</svg><span style="font-family:Noto Sans Mono;color:#c4cad4;font-size:14px">INSCRITOS DE 3 CAMPUS</span>`;
+</script></body></html>

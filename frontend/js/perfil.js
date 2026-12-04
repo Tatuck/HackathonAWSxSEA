@@ -11,6 +11,7 @@ import {
 } from "./session.js";
 import { getEvent, verifyStart, verifyConfirm } from "./api.js";
 import { getUniversity } from "./universities.js";
+import { segHTML, segDate, daysUntil } from "./segments.js";
 
 const $ = (id) => document.getElementById(id);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -98,6 +99,23 @@ function renderHead(user) {
   role.className = user.role === "organizer" ? "role-tag is-organizer" : "role-tag";
   role.textContent = roleLabel(user.role);
   meta.append(uniName, role);
+  renderStats(user);
+}
+
+function renderStats(user) {
+  const n = Array.isArray(user.signedUpEvents) ? new Set(user.signedUpEvents).size : 0;
+  $("profile-stats").innerHTML =
+    `<div class="stat-cell">${segHTML(String(n).padStart(2, "0"), { label: `${n} eventos` })}<span class="seg-label">Eventos</span></div>`;
+}
+
+function renderOtpCells() {
+  const v = $("verify-code").value;
+  const cells = $("otp-cells");
+  cells.innerHTML = Array.from({ length: 6 }, (_, i) => {
+    const ch = v[i];
+    const cls = i === v.length && document.activeElement === $("verify-code") ? "otp-cell is-active" : "otp-cell";
+    return `<span class="${cls}">${ch ? segHTML(ch, { className: "seg-on-paper" }) : ""}</span>`;
+  }).join("");
 }
 
 function renderEmailStatus(user) {
@@ -107,7 +125,7 @@ function renderEmailStatus(user) {
   const badge = document.createElement("span");
   if (user.uniEmailVerified && user.uniEmail) {
     badge.className = "verified-badge";
-    badge.textContent = `✓ Verificado · ${uni.shortName}`;
+    badge.textContent = `Verificado · ${uni.shortName}`;
   } else {
     badge.className = "unverified-badge";
     badge.textContent = "Sin verificar";
@@ -199,6 +217,11 @@ async function renderEvents(user) {
       a.className = "my-event-link";
       a.href = `event.html?id=${encodeURIComponent(id)}`;
 
+      const sd = event ? segDate(event.date) : null;
+      const date = document.createElement("span");
+      date.className = "my-event-date";
+      date.innerHTML = sd ? segHTML(`${sd.day}·${sd.month}`, { label: sd.label }) : segHTML("--·--", { label: "Sin fecha" });
+
       const title = document.createElement("span");
       title.className = "my-event-title";
       title.textContent = event ? event.title : "Evento no disponible";
@@ -206,11 +229,9 @@ async function renderEvents(user) {
       const meta = document.createElement("span");
       meta.className = "my-event-meta";
       if (event) {
-        const date = new Date(event.date);
-        const when = Number.isNaN(date.getTime())
-          ? ""
-          : date.toLocaleString("es-ES", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-        meta.textContent = [when, event.club].filter(Boolean).join(" · ");
+        const days = daysUntil(event.date);
+        const left = sd && new Date(event.date) > new Date() ? (days === 0 ? "hoy" : `faltan ${days} ${days === 1 ? "día" : "días"}`) : "";
+        meta.textContent = [sd && sd.time, event.club, left].filter(Boolean).join(" · ");
       } else {
         meta.textContent = id;
       }
@@ -218,7 +239,7 @@ async function renderEvents(user) {
       const textWrap = document.createElement("span");
       textWrap.className = "my-event-text";
       textWrap.append(title, meta);
-      a.append(textWrap);
+      a.append(date, textWrap);
       if (event) a.append(uniChip(event.university));
       const arrow = document.createElement("span");
       arrow.className = "my-event-arrow";
@@ -238,6 +259,7 @@ function resetCodeForm() {
   $("verify-code-error").textContent = "";
   $("dev-code").classList.add("hidden");
   $("dev-code").textContent = "";
+  renderOtpCells();
 }
 
 function renderUser(user) {
@@ -301,11 +323,13 @@ async function sendCode() {
     const dev = $("dev-code");
     if (res && res.devCode) {
       dev.innerHTML = "";
-      dev.append("Modo demo: tu código es ");
+      const lbl = document.createElement("span");
+      lbl.className = "dev-code-label";
+      lbl.textContent = "Modo demo: tu código es";
       const b = document.createElement("strong");
-      b.className = "mono";
-      b.textContent = res.devCode;
-      dev.append(b);
+      b.className = "dev-code-digits";
+      b.innerHTML = segHTML(String(res.devCode), { label: String(res.devCode) });
+      dev.append(lbl, b);
       dev.classList.remove("hidden");
       showToast(`Modo demo: tu código es ${res.devCode}`, "default", 8000);
     } else {
@@ -406,8 +430,11 @@ function bind() {
     if (clean !== e.target.value) e.target.value = clean;
     $("verify-code-error").textContent = "";
     e.target.removeAttribute("aria-invalid");
+    renderOtpCells();
     if (clean.length === 6) confirmCode();
   });
+  $("verify-code").addEventListener("focus", renderOtpCells);
+  $("verify-code").addEventListener("blur", renderOtpCells);
   $("resend-code-btn").addEventListener("click", sendCode);
 
   $("phone-form").addEventListener("submit", (e) => {

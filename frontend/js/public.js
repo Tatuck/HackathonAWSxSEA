@@ -2,6 +2,7 @@ import { listEvents, getEvent, signup } from "./api.js";
 import { MOCK } from "./config.js";
 import { UNIVERSITY_LIST, getUniversity, getUniversityLogo } from "./universities.js";
 import { getUser, updateUser, onUserChange } from "./session.js";
+import { segHTML, segDate, daysUntil } from "./segments.js";
 
 const REFRESH_INTERVAL_MS = 5000;
 const DEFAULT_EVENT_DURATION_MINUTES = 90;
@@ -301,9 +302,70 @@ function initFeedPage() {
   const emptyTextEl = document.getElementById("events-empty-text");
   const resetBtn = document.getElementById("events-reset-btn");
   const countEl = document.getElementById("events-count");
+  const nextBoardEl = document.getElementById("next-board");
 
   let allEvents = [];
   let selectedUniversity = "all";
+  const latestByEvent = new Map();
+
+  function pickNextEvent() {
+    const now = Date.now();
+    return allEvents.find((ev) => new Date(ev.date).getTime() >= now - 3 * 3600000) || allEvents[0] || null;
+  }
+
+  function renderNextBoard() {
+    if (!nextBoardEl) return;
+    const ev = pickNextEvent();
+    if (!ev) {
+      nextBoardEl.innerHTML = `<div class="blk blk-ink hb-board hb-board-empty"><p class="hb-board-meta">Aún no hay eventos publicados.</p></div>`;
+      return;
+    }
+    const uni = getUniversity(ev.university);
+    const sd = segDate(ev.date);
+    const days = daysUntil(ev.date);
+    const count = Number(ev.signupCount) || 0;
+    const href = `event.html?id=${encodeURIComponent(ev.id)}`;
+    const ann = latestByEvent.get(ev.id);
+    const isChange = ann && ann.type === "change";
+    const daysTxt = String(Math.min(days, 99)).padStart(2, "0");
+    nextBoardEl.innerHTML = `
+      <div class="blk blk-ink hb-board">
+        <div class="hb-board-top">
+          <span class="hb-swatch" style="--uni: ${escapeHtml(uni.color)}" aria-hidden="true"></span>
+          <span class="hb-board-meta">${escapeHtml(uni.shortName)} · ${escapeHtml(ev.club)}</span>
+          ${isChange ? '<span class="stamp">Cambio</span>' : ""}
+        </div>
+        <h2 class="hb-board-title"><a href="${href}">${escapeHtml(ev.title)}</a></h2>
+        <div class="hb-board-digits">
+          <div class="hb-cell">${sd ? segHTML(`${sd.day}·${sd.month}`, { label: sd.label }) : ""}<span class="seg-label">Fecha</span></div>
+          <div class="hb-cell">${sd ? segHTML(sd.time, { label: `a las ${sd.time}` }) : ""}<span class="seg-label">Hora</span></div>
+          <div class="hb-cell">${segHTML(daysTxt, { label: days === 0 ? "Es hoy" : `Faltan ${days} días`, className: days <= 1 ? "seg-red" : "" })}<span class="seg-label">${days === 0 ? "Es hoy" : days === 1 ? "Falta 1 día" : `Faltan ${days} días`}</span></div>
+          <div class="hb-cell">${segHTML(String(Math.min(count, 999)).padStart(2, "0"), { label: formatSignupCount(count) })}<span class="seg-label">Inscritos</span></div>
+        </div>
+        <p class="hb-board-place">${ICON_PIN}${escapeHtml(ev.location)}</p>
+      </div>
+      <div class="hb-next-actions">
+        <a class="blk blk-orange hb-cta" href="${href}">Inscribirme <span aria-hidden="true">→</span></a>
+        ${
+          ann
+            ? `<div class="blk blk-red hb-notice"><strong>${escapeHtml((ANNOUNCEMENT_META[ann.type] || ANNOUNCEMENT_META.info).label)}</strong><p>${escapeHtml(ann.message)}</p></div>`
+            : `<div class="blk hb-notice hb-notice-quiet"><p>Sin avisos por ahora. Si cambia algo, te llega al correo.</p></div>`
+        }
+      </div>
+    `;
+  }
+
+  async function loadLatestNotices() {
+    const results = await Promise.allSettled(allEvents.map((ev) => getEvent(ev.id)));
+    results.forEach((res, i) => {
+      if (res.status !== "fulfilled") return;
+      const list = Array.isArray(res.value?.announcements) ? res.value.announcements : [];
+      const last = [...list].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)).pop();
+      if (last) latestByEvent.set(allEvents[i].id, last);
+    });
+    renderNextBoard();
+    renderEvents();
+  }
 
   function renderFilterBar() {
     if (!filtersEl) return;
@@ -380,31 +442,31 @@ function initFeedPage() {
         const count = Number(ev.signupCount) || 0;
         const stackHtml = buildUniversityStackMarkup(ev.byUniversity, count, { compact: true });
         const href = `event.html?id=${encodeURIComponent(ev.id)}`;
-        const badge = formatDateBadge(ev.date);
+        const sd = segDate(ev.date);
+        const ann = latestByEvent.get(ev.id);
+        const isChange = ann && ann.type === "change";
 
         return `
-          <a class="card event-card card-ticket" style="--uni: ${escapeHtml(uni.color)}" href="${href}">
-            <div class="card-top-row">
-              <div class="card-header">
-                <span class="uni-chip" style="--uni: ${escapeHtml(uni.color)}">${getUniversityLogo(uni.id, { size: 18 })}${escapeHtml(uni.shortName)}</span>
-                <span class="event-club text-muted mono">${escapeHtml(ev.club)}</span>
+          <li class="blk hb-row${isChange ? " is-changed" : ""}">
+            <div class="hb-row-date blk-ink">
+              ${sd ? segHTML(`${sd.day}·${sd.month}`, { label: sd.label }) : ""}
+              ${sd ? segHTML(sd.time, { label: `a las ${sd.time}`, className: "hb-seg-time" }) : ""}
+            </div>
+            <div class="hb-row-body">
+              <div class="hb-row-top">
+                <span class="hb-swatch" style="--uni: ${escapeHtml(uni.color)}" aria-hidden="true"></span>
+                <span class="hb-row-club">${escapeHtml(uni.shortName)} · ${escapeHtml(ev.club)}</span>
+                ${isChange ? '<span class="stamp">Cambio</span>' : ""}
               </div>
-              <div class="date-badge" aria-hidden="true">
-                <span class="date-badge-month">${escapeHtml(badge.month)}</span>
-                <span class="date-badge-day">${escapeHtml(badge.day)}</span>
-              </div>
+              <h3 class="hb-row-title"><a href="${href}">${escapeHtml(ev.title)}</a></h3>
+              <p class="hb-row-place">${ICON_PIN}${escapeHtml(ev.location)}</p>
             </div>
-            <h3 class="card-title">${escapeHtml(ev.title)}</h3>
-            <div class="card-meta">
-              <span class="meta-item">${ICON_CLOCK}${escapeHtml(formatEventDate(ev.date))}</span>
-              <span class="meta-item">${ICON_PIN}${escapeHtml(ev.location)}</span>
+            <div class="hb-row-side">
+              <p class="hb-row-count">${segHTML(String(Math.min(count, 999)).padStart(2, "0"), { label: formatSignupCount(count), className: "seg-on-paper" })}<span class="seg-label">Inscritos</span></p>
+              ${stackHtml}
+              <a class="hb-row-cta" href="${href}" tabindex="-1" aria-hidden="true">Ver evento <span>→</span></a>
             </div>
-            ${stackHtml}
-            <div class="card-footer">
-              <span class="mono">${escapeHtml(formatSignupCount(count))}</span>
-              <span class="card-cta">Ver detalles y apuntarse <span class="card-arrow" aria-hidden="true">→</span></span>
-            </div>
-          </a>
+          </li>
         `;
       })
       .join("");
@@ -427,6 +489,8 @@ function initFeedPage() {
       );
       if (loadingEl) loadingEl.classList.add("hidden");
       renderEvents();
+      renderNextBoard();
+      loadLatestNotices().catch(() => {});
     } catch (err) {
       hasLoadError = true;
       if (loadingEl) loadingEl.classList.add("hidden");
@@ -525,6 +589,14 @@ function initEventPage() {
   let isSimulating = false;
   let simCounter = 0;
   let refreshTimerId = null;
+  let seg = null;
+  let blinkTimerId = null;
+  const segDateEl = document.getElementById("event-seg-date");
+  const segTimeEl = document.getElementById("event-seg-time");
+  const segDaysEl = document.getElementById("event-seg-days");
+  const daysLabelEl = document.getElementById("event-days-label");
+  const liveSegEl = document.getElementById("live-signup-seg");
+  const latestChangeEl = document.getElementById("event-latest-change");
 
   function showFatalError(title, message) {
     if (heroLoadingEl) heroLoadingEl.classList.add("hidden");
@@ -546,6 +618,23 @@ function initEventPage() {
     if (clubEl) clubEl.textContent = ev.club || "";
     if (titleEl) titleEl.textContent = ev.title || "";
     if (dateEl) dateEl.textContent = formatEventDate(ev.date);
+    if (seg) {
+      const d = seg.segDate(ev.date);
+      if (d && segDateEl) {
+        segDateEl.innerHTML = seg.segHTML(`${d.day}·${d.month}`, { label: d.label, className: "ev-seg-lg" });
+      }
+      if (d && segTimeEl) {
+        segTimeEl.innerHTML = seg.segHTML(d.time, { label: `a las ${d.time}`, className: "ev-seg-lg" });
+      }
+      const days = seg.daysUntil(ev.date);
+      if (segDaysEl) {
+        segDaysEl.innerHTML = seg.segHTML(String(days).padStart(2, "0"), {
+          label: days === 0 ? "Es hoy" : `Faltan ${days} días`,
+          className: "ev-seg-lg",
+        });
+      }
+      if (daysLabelEl) daysLabelEl.textContent = days === 0 ? "Es hoy" : days === 1 ? "Falta 1 día" : `Faltan ${days} días`;
+    }
     if (locationEl) locationEl.textContent = ev.location || "";
     if (descriptionEl) {
       descriptionEl.textContent = ev.description || "";
@@ -574,6 +663,18 @@ function initEventPage() {
     if (liveCountEl) {
       liveCountEl.textContent = countLabel;
     }
+    if (liveSegEl && seg) {
+      liveSegEl.innerHTML = seg.segHTML(String(nextCount).padStart(3, " "), {
+        label: countLabel,
+        className: `ev-seg-count${increased ? " seg-blink" : ""}`,
+      });
+      if (increased) {
+        clearTimeout(blinkTimerId);
+        blinkTimerId = setTimeout(() => {
+          liveSegEl.querySelector(".seg")?.classList.remove("seg-blink");
+        }, 2000);
+      }
+    }
     if (uniBarEl) {
       uniBarEl.innerHTML = stackMarkup;
     }
@@ -601,9 +702,23 @@ function initEventPage() {
     if (!annListEl || !annEmptyEl) return;
     const list = Array.isArray(announcements)
       ? [...announcements].sort(
-          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         )
       : [];
+
+    if (latestChangeEl) {
+      const lastChange = list.find((ann) => ann.type === "change");
+      if (lastChange) {
+        latestChangeEl.innerHTML = `
+          <span class="stamp">Cambio</span>
+          <p class="ev-change-msg">${escapeHtml(lastChange.message)}</p>
+          <span class="ev-change-when mono">${escapeHtml(formatAnnouncementDate(lastChange.createdAt))}</span>`;
+        latestChangeEl.classList.remove("hidden");
+      } else {
+        latestChangeEl.innerHTML = "";
+        latestChangeEl.classList.add("hidden");
+      }
+    }
 
     if (annCountEl) {
       annCountEl.textContent = list.length === 1 ? "1 aviso" : `${list.length} avisos`;
@@ -627,14 +742,19 @@ function initEventPage() {
         const sentCount = Number(ann.sentTo) || 0;
         const sentLabel =
           sentCount > 0
-            ? ` · Enviado a ${sentCount} ${sentCount === 1 ? "persona" : "personas"}`
-            : "";
+            ? `Enviado a ${sentCount} ${sentCount === 1 ? "persona" : "personas"}`
+            : "Sin envíos registrados";
+        const typeTag =
+          typeKey === "change"
+            ? `<span class="stamp">${escapeHtml(meta.label)}</span>`
+            : `<span class="${escapeHtml(meta.badgeClass)}">${escapeHtml(meta.label)}</span>`;
 
         return `
-          <li class="announcement-item" data-type="${escapeHtml(typeKey)}">
-            <div class="card-header">
-              <span class="${escapeHtml(meta.badgeClass)}">${escapeHtml(meta.label)}</span>
-              <span class="text-muted mono">${escapeHtml(when)}${escapeHtml(sentLabel)}</span>
+          <li class="announcement-item ev-trace-row" data-type="${escapeHtml(typeKey)}">
+            <div class="ev-trace-meta">
+              <span class="ev-trace-when mono">${escapeHtml(when)}</span>
+              ${typeTag}
+              <span class="ev-trace-sent mono">${escapeHtml(sentLabel)}</span>
             </div>
             <p>${escapeHtml(ann.message)}</p>
           </li>
@@ -649,6 +769,13 @@ function initEventPage() {
 
     try {
       const data = await getEvent(eventId);
+      if (seg === null) {
+        try {
+          seg = await import("./segments.js");
+        } catch {
+          seg = false;
+        }
+      }
       if (!data || !data.event) {
         throw new Error("Evento no encontrado.");
       }
