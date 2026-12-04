@@ -1,0 +1,95 @@
+import { API_URL, MOCK } from "./config.js";
+import * as mock from "./mock.js";
+
+function buildUrl(path) {
+  const base = String(API_URL || "").replace(/\/+$/, "");
+  return `${base}${path}`;
+}
+
+async function request(path, options = {}) {
+  const { method = "GET", body } = options;
+  const headers = { Accept: "application/json" };
+  const fetchOptions = { method, headers };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    fetchOptions.body = JSON.stringify(body);
+  }
+
+  const res = await fetch(buildUrl(path), fetchOptions);
+
+  let payload = null;
+  const text = await res.text();
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = { error: text };
+    }
+  }
+
+  if (!res.ok) {
+    const message =
+      (payload && typeof payload.error === "string" && payload.error) ||
+      res.statusText ||
+      `Error HTTP ${res.status}`;
+    const err = new Error(message);
+    err.status = res.status;
+    throw err;
+  }
+
+  return payload;
+}
+
+export function listEvents() {
+  if (MOCK) return mock.listEvents();
+  return request("/events");
+}
+
+export function createEvent(data) {
+  if (MOCK) return mock.createEvent(data);
+  return request("/events", { method: "POST", body: data });
+}
+
+export function getEvent(id) {
+  if (MOCK) return mock.getEvent(id);
+  return request(`/events/${encodeURIComponent(id)}`);
+}
+
+export function signup(id, data) {
+  if (MOCK) return mock.signup(id, data);
+  return request(`/events/${encodeURIComponent(id)}/signups`, {
+    method: "POST",
+    body: data,
+  });
+}
+
+export function listSignups(id, code) {
+  if (MOCK) return mock.listSignups(id, code);
+  const query = `?code=${encodeURIComponent(code ?? "")}`;
+  return request(`/events/${encodeURIComponent(id)}/signups${query}`);
+}
+
+export function announce(id, data) {
+  if (MOCK) return mock.announce(id, data);
+  return request(`/events/${encodeURIComponent(id)}/announcements`, {
+    method: "POST",
+    body: data,
+  });
+}
+
+export function remind(id, code) {
+  if (MOCK) return mock.remind(id, code);
+  return request(`/events/${encodeURIComponent(id)}/remind`, {
+    method: "POST",
+    body: { adminCode: code },
+  });
+}
+
+export function aiDraft(id, note) {
+  if (MOCK) return mock.aiDraft(id, note);
+  return request("/ai/draft", {
+    method: "POST",
+    body: { eventId: id, note },
+  });
+}

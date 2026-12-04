@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Detalle del evento — SEA Avisos</title>
+    <meta
+      name="description"
+      content="Detalles del evento, asistencia en directo por universidad, avisos del club organizador y formulario de inscripción."
+    />
+    <meta name="theme-color" content="#FF9900" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="event">
+    <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="nav-brand" href="index.html">SEA Avisos</a>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a class="nav-link" href="index.html">Eventos</a>
+          <a class="nav-link" href="admin.html">Organizadores</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero" data-enter>
+        <div class="container">
+          <p><a href="index.html">← Volver a eventos</a></p>
+
+          <div id="event-hero-loading" aria-busy="true" aria-label="Cargando detalles del evento">
+            <span class="skeleton"></span>
+            <span class="skeleton"></span>
+          </div>
+
+          <div id="event-hero-content" class="hidden">
+            <div class="card-header">
+              <span id="event-uni-chip" class="uni-chip"></span>
+              <span id="event-club" class="text-muted mono"></span>
+            </div>
+            <h1 id="event-title"></h1>
+            <div class="card-meta">
+              <span id="event-date"></span>
+              <span id="event-location"></span>
+            </div>
+            <p id="event-description" class="page-hero-subtitle"></p>
+            <div class="btn-row">
+              <a href="#signup-section" class="btn btn-primary">Inscribirme al evento</a>
+              <a
+                id="event-whatsapp-direct"
+                class="btn btn-whatsapp hidden"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir grupo de WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="event-error" class="section hidden" aria-live="assertive">
+        <div class="container">
+          <div class="empty-state">
+            <h2 id="event-error-title">No hemos podido cargar este evento</h2>
+            <p id="event-error-text">
+              Comprueba que el enlace sea correcto o vuelve al listado principal.
+            </p>
+            <a class="btn btn-primary" href="index.html">Volver al listado de eventos</a>
+          </div>
+        </div>
+      </section>
+
+      <div id="event-body" class="hidden">
+        <section class="section" aria-labelledby="attendance-heading">
+          <div class="container">
+            <article class="card">
+              <div class="section-header">
+                <h2 id="attendance-heading">Asistencia por universidad</h2>
+                <span id="live-signup-count" class="mono" aria-live="polite">0 inscritos</span>
+              </div>
+              <div id="event-uni-bar"></div>
+              <p class="field-hint">
+                Los contadores y avisos se actualizan automáticamente cada 5 segundos.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="announcements-heading">
+          <div class="container">
+            <div class="section-header">
+              <h2 id="announcements-heading">Avisos publicados</h2>
+              <span id="announcements-count" class="text-muted mono"></span>
+            </div>
+            <ol id="announcements-list" class="announcement-list"></ol>
+            <div id="announcements-empty" class="empty-state hidden">
+              Todavía no hay avisos para este evento. Si el club publica un cambio de aula o un
+              recordatorio, aparecerá aquí al instante.
+            </div>
+          </div>
+        </section>
+
+        <section id="signup-section" class="section" aria-labelledby="signup-heading">
+          <div class="container">
+            <article id="signup-card" class="card">
+              <h2 id="signup-heading">Inscripción al evento</h2>
+              <p class="text-muted">
+                Recibirás la confirmación con archivo de calendario (.ics) y solo los avisos de este
+                evento.
+              </p>
+
+              <form id="signup-form" class="form-grid" novalidate>
+                <div class="field">
+                  <label for="signup-name">Nombre y apellidos</label>
+                  <input
+                    id="signup-name"
+                    name="name"
+                    type="text"
+                    class="input"
+                    required
+                    autocomplete="name"
+                    placeholder="Ej. Lucía Fernández"
+                  />
+                  <span id="error-name" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="field">
+                  <label for="signup-email">Correo electrónico</label>
+                  <input
+                    id="signup-email"
+                    name="email"
+                    type="email"
+                    class="input"
+                    required
+                    autocomplete="email"
+                    placeholder="tu.nombre@universidad.es"
+                  />
+                  <span id="error-email" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="field field-full">
+                  <label for="signup-university">Universidad</label>
+                  <select id="signup-university" name="university" class="select" required>
+                    <option value="">Selecciona tu universidad</option>
+                  </select>
+                  <span id="error-university" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="field field-full">
+                  <label id="channels-label">Canales para recibir avisos</label>
+                  <div class="checkbox-group" role="group" aria-labelledby="channels-label">
+                    <label class="checkbox-pill">
+                      <input type="checkbox" name="channels" value="email" checked />
+                      <span>Correo electrónico</span>
+                    </label>
+                    <label class="checkbox-pill">
+                      <input type="checkbox" name="channels" value="whatsapp" checked />
+                      <span>WhatsApp</span>
+                    </label>
+                  </div>
+                  <span id="error-channels" class="field-error" role="alert"></span>
+                </div>
+
+                <div id="error-form" class="field-full field-error" role="alert"></div>
+
+                <div class="field-full btn-row">
+                  <button id="signup-submit" type="submit" class="btn btn-primary btn-lg">
+                    Inscribirme al evento
+                  </button>
+                </div>
+              </form>
+            </article>
+
+            <article id="signup-success" class="success-card hidden" aria-live="polite">
+              <div class="confetti-wrap" aria-hidden="true">
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+                <span class="confetti-piece"></span>
+              </div>
+              <h2>¡Estás dentro!</h2>
+              <p id="success-message">Te hemos enviado la confirmación a tu correo.</p>
+              <a
+                id="success-whatsapp-btn"
+                class="btn btn-whatsapp btn-lg hidden"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Únete al grupo de WhatsApp del evento
+              </a>
+              <p id="success-no-whatsapp" class="text-muted hidden">
+                El club todavía no ha añadido un enlace al grupo de WhatsApp para este evento.
+              </p>
+              <div class="btn-row">
+                <a class="btn btn-secondary" href="index.html">Ver más eventos</a>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        SEA Avisos · Comunicación entre los 7 clubs universitarios de la SEA
+      </div>
+    </footer>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="js/public.js"></script>
+  </body>
+</html>

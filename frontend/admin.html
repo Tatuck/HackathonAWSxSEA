@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panel de organizadores — SEA Avisos</title>
+    <meta
+      name="description"
+      content="Crea eventos abiertos a las siete universidades de SEA, consulta los inscritos por campus y envía avisos por correo y WhatsApp."
+    />
+    <meta name="theme-color" content="#ff9900" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <style>
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -64px;
+        z-index: 100;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        background: var(--ink);
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: top var(--dur-fast) var(--ease);
+      }
+
+      .skip-link:focus {
+        top: 12px;
+        color: #ffffff;
+      }
+
+      [data-enter] {
+        animation: hero-enter 340ms var(--ease) both;
+      }
+
+      @keyframes hero-enter {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .admin-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+
+      .metric-box {
+        padding: 14px 16px;
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .metric-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .metric-value {
+        font-family: var(--font-mono);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .channel-list {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .channel-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .ai-box {
+        padding: 16px;
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .ai-row {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      @media (min-width: 640px) {
+        .ai-row {
+          flex-direction: row;
+          align-items: stretch;
+        }
+
+        .ai-row .input {
+          flex: 1 1 auto;
+        }
+      }
+
+      .result-box {
+        padding: 18px;
+        border-radius: var(--radius-md);
+        background: var(--success-soft);
+        border: 1px solid var(--success-border);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .result-title {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--success);
+      }
+
+      .whatsapp-preview {
+        margin: 0;
+        padding: 14px;
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--ink);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .announcement-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+
+      .announcement-body {
+        margin: 0;
+        white-space: pre-wrap;
+        color: var(--ink);
+      }
+
+      .toast a {
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .toast a:hover {
+        color: var(--accent-soft);
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="nav-brand" href="./index.html">SEA Avisos</a>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a class="nav-link" href="./index.html">Eventos</a>
+          <a class="nav-link active" href="./admin.html" aria-current="page">Organizadores</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero" data-enter>
+        <div class="container">
+          <div class="page-hero-eyebrow">SEA · Panel de clubes</div>
+          <h1>Panel de organizadores</h1>
+          <p class="page-hero-subtitle">
+            Publica eventos abiertos a todas las universidades, revisa los inscritos por campus y
+            envía avisos por correo con texto listo para reenviar a WhatsApp.
+          </p>
+        </div>
+      </section>
+
+      <!-- Sección 1 · Crear evento -->
+      <section class="section" aria-labelledby="heading-create">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="heading-create">Crear evento</h2>
+            <span class="text-muted">Se publica al momento en el tablón de SEA</span>
+          </div>
+
+          <div class="card">
+            <form id="create-event-form" class="form-grid" novalidate>
+              <div class="field">
+                <label for="ev-title">Título del evento</label>
+                <input
+                  id="ev-title"
+                  name="title"
+                  type="text"
+                  class="input"
+                  required
+                  maxlength="120"
+                  placeholder="Ej. Taller de despliegue Serverless en AWS"
+                />
+              </div>
+
+              <div class="field">
+                <label for="ev-club">Club organizador</label>
+                <input
+                  id="ev-club"
+                  name="club"
+                  type="text"
+                  class="input"
+                  required
+                  maxlength="80"
+                  placeholder="Ej. UC3M Start &amp; Cloud Club"
+                />
+              </div>
+
+              <div class="field">
+                <label for="ev-university">Universidad anfitriona</label>
+                <select id="ev-university" name="university" class="select" required>
+                  <option value="">Selecciona una universidad</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ev-date">Fecha y hora</label>
+                <input id="ev-date" name="date" type="datetime-local" class="input" required />
+              </div>
+
+              <div class="field">
+                <label for="ev-location">Lugar</label>
+                <input
+                  id="ev-location"
+                  name="location"
+                  type="text"
+                  class="input"
+                  required
+                  maxlength="140"
+                  placeholder="Ej. Campus Leganés · Lab 2.1.C04"
+                />
+              </div>
+
+              <div class="field">
+                <label for="ev-whatsapp">Enlace al grupo de WhatsApp</label>
+                <input
+                  id="ev-whatsapp"
+                  name="whatsappGroupUrl"
+                  type="url"
+                  class="input"
+                  placeholder="https://chat.whatsapp.com/..."
+                />
+                <span class="field-hint">
+                  Opcional. Se mostrará a cada asistente tras confirmar su inscripción.
+                </span>
+              </div>
+
+              <div class="field field-full">
+                <label for="ev-description">Descripción</label>
+                <textarea
+                  id="ev-description"
+                  name="description"
+                  class="textarea"
+                  placeholder="Qué se hará en la sesión, requisitos previos o a quién está abierta."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="ev-admin-code">Código de organizador</label>
+                <input
+                  id="ev-admin-code"
+                  name="adminCode"
+                  type="text"
+                  class="input"
+                  required
+                  autocomplete="off"
+                  placeholder="Ej. demo"
+                />
+                <span class="field-hint">
+                  Lo necesitarás para ver inscritos y enviar avisos. En los eventos precargados de
+                  la demo es <strong class="mono">demo</strong>.
+                </span>
+              </div>
+
+              <div class="field field-full">
+                <p id="create-form-error" class="field-error hidden" role="alert"></p>
+                <div class="btn-row">
+                  <button type="submit" id="create-submit-btn" class="btn btn-primary">
+                    Crear evento
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 2 · Gestionar evento -->
+      <section class="section" aria-labelledby="heading-manage">
+        <div class="container admin-stack">
+          <div class="section-header">
+            <h2 id="heading-manage">Gestionar evento</h2>
+            <span class="text-muted">Consulta inscritos y distribución por universidad</span>
+          </div>
+
+          <div class="card">
+            <form id="load-event-form" class="form-grid" novalidate>
+              <div class="field">
+                <label for="manage-event-select">Evento</label>
+                <select id="manage-event-select" name="eventId" class="select" required>
+                  <option value="">Cargando eventos...</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="manage-admin-code">Código de organizador</label>
+                <input
+                  id="manage-admin-code"
+                  name="adminCode"
+                  type="password"
+                  class="input"
+                  required
+                  autocomplete="off"
+                  placeholder="Introduce el código"
+                />
+                <span class="field-hint">
+                  En los eventos precargados de la demo el código es <strong class="mono">demo</strong>.
+                </span>
+                <span id="manage-code-error" class="field-error hidden" role="alert"></span>
+              </div>
+
+              <div class="field field-full">
+                <div class="btn-row">
+                  <button type="submit" id="load-signups-btn" class="btn btn-primary">
+                    Cargar inscritos
+                  </button>
+                  <button type="button" id="refresh-events-btn" class="btn btn-secondary">
+                    Actualizar lista
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div id="managed-event-panel" class="admin-stack hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div id="managed-uni-chip"></div>
+                  <h3 id="managed-event-title" class="card-title" style="margin-top: 8px"></h3>
+                  <div id="managed-event-meta" class="card-meta" style="margin-top: 6px"></div>
+                </div>
+                <a
+                  id="public-event-link"
+                  class="btn btn-secondary"
+                  href="./event.html"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Abrir página pública
+                </a>
+              </div>
+
+              <div class="summary-strip" aria-label="Resumen de inscripciones">
+                <div class="metric-box">
+                  <span class="metric-label">Total inscritos</span>
+                  <span id="metric-total" class="metric-value">0</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Con aviso por correo</span>
+                  <span id="metric-email" class="metric-value">0</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Universidades</span>
+                  <span id="metric-unis" class="metric-value">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Inscritos por universidad</h3>
+              <div id="uni-bar-chart" class="bar-chart" aria-label="Gráfico de inscritos por universidad"></div>
+              <div id="uni-bar-empty" class="empty-state hidden">
+                Todavía no hay inscritos en este evento. Comparte la página pública para recibir las
+                primeras inscripciones.
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Lista de inscritos</h3>
+              <div id="signups-table-wrap" class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Nombre</th>
+                      <th scope="col">Correo</th>
+                      <th scope="col">Universidad</th>
+                      <th scope="col">Canales</th>
+                      <th scope="col">Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody id="signups-tbody"></tbody>
+                </table>
+              </div>
+              <div id="signups-empty" class="empty-state hidden">
+                Aún no hay personas inscritas en este evento.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 3 · Enviar aviso -->
+      <section id="announce-section" class="section hidden" aria-labelledby="heading-announce">
+        <div class="container admin-stack">
+          <div class="section-header">
+            <h2 id="heading-announce">Enviar aviso</h2>
+            <span id="announce-target-label" class="text-muted"></span>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <!-- Bloque opcional de redacción con IA -->
+              <div id="ai-draft-block" class="ai-box">
+                <h3>Redactar con IA</h3>
+                <div id="ai-draft-controls">
+                  <div class="field">
+                    <label for="ai-note-input">Nota rápida</label>
+                    <div class="ai-row">
+                      <input
+                        id="ai-note-input"
+                        type="text"
+                        class="input"
+                        placeholder="Ej. Cambiamos al aula 2.1B por aforo"
+                      />
+                      <button type="button" id="ai-draft-btn" class="btn btn-ai">
+                        ✨ Redactar con IA
+                      </button>
+                    </div>
+                  </div>
+                  <p id="ai-draft-status" class="field-hint hidden" aria-live="polite"></p>
+                </div>
+                <p id="ai-unavailable-note" class="field-hint hidden" role="status">
+                  La redacción con IA no está disponible ahora mismo. Escribe el mensaje directamente
+                  abajo.
+                </p>
+              </div>
+
+              <form id="announce-form" class="admin-stack" novalidate>
+                <div class="field">
+                  <label for="announce-type">Tipo de aviso</label>
+                  <select id="announce-type" name="type" class="select">
+                    <option value="info">Aviso general</option>
+                    <option value="change">Cambio importante</option>
+                    <option value="reminder">Recordatorio</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="announce-message">Mensaje</label>
+                  <textarea
+                    id="announce-message"
+                    name="message"
+                    class="textarea"
+                    required
+                    placeholder="Escribe el aviso que llegará por correo a los inscritos..."
+                  ></textarea>
+                </div>
+
+                <p id="announce-form-error" class="field-error hidden" role="alert"></p>
+
+                <div class="btn-row">
+                  <button type="submit" id="send-announce-btn" class="btn btn-primary">
+                    Enviar aviso
+                  </button>
+                  <button type="button" id="send-remind-btn" class="btn btn-secondary">
+                    Enviar recordatorio ahora
+                  </button>
+                </div>
+              </form>
+
+              <div id="announce-result" class="result-box hidden" aria-live="polite">
+                <p id="announce-result-title" class="result-title"></p>
+                <div>
+                  <span class="field-hint">Vista previa lista para WhatsApp</span>
+                  <pre id="whatsapp-preview" class="whatsapp-preview"></pre>
+                </div>
+                <div class="btn-row">
+                  <a
+                    id="whatsapp-share-btn"
+                    class="btn btn-whatsapp btn-lg"
+                    href="#"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Reenviar al grupo de WhatsApp
+                  </a>
+                  <button type="button" id="copy-whatsapp-btn" class="btn btn-secondary">
+                    Copiar texto
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Avisos enviados</h3>
+              <ul id="sent-announcements-list" class="announcement-list"></ul>
+              <div id="sent-announcements-empty" class="empty-state hidden">
+                Todavía no se ha enviado ningún aviso para este evento.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        SEA Avisos · Comunicación coordinada entre los clubs universitarios de SEA.
+      </div>
+    </footer>
+
+    <div
+      id="toast-container"
+      class="toast-container"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <script type="module" src="./js/admin.js"></script>
+  </body>
+</html>

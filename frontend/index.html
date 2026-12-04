@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SEA Avisos — Eventos de los clubs universitarios</title>
+    <meta
+      name="description"
+      content="Eventos abiertos de los 7 clubs universitarios de la SEA en un solo lugar. Inscríbete desde cualquier campus y recibe avisos por correo y WhatsApp."
+    />
+    <meta name="theme-color" content="#FF9900" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="feed">
+    <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="nav-brand" href="index.html">SEA Avisos</a>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a class="nav-link active" href="index.html" aria-current="page">Eventos</a>
+          <a class="nav-link" href="admin.html">Organizadores</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero" data-enter>
+        <div class="container">
+          <p class="page-hero-eyebrow">Red SEA · 7 clubs universitarios</p>
+          <h1>No sustituimos WhatsApp, lo organizamos</h1>
+          <p class="page-hero-subtitle">
+            Consulta los eventos abiertos de UC3M, UPM, ICADE, UCJC, UCM, UEM y CUNEF. Inscríbete en
+            segundos y recibe los cambios de aula o recordatorios por correo y en el grupo de
+            WhatsApp del evento.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="events-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="events-heading">Próximos eventos</h2>
+            <p id="events-count" class="text-muted mono" aria-live="polite"></p>
+          </div>
+
+          <div
+            id="university-filters"
+            class="filter-bar"
+            role="group"
+            aria-label="Filtrar eventos por universidad"
+          ></div>
+
+          <div id="events-loading" class="grid" aria-busy="true" aria-label="Cargando eventos">
+            <article class="card" aria-hidden="true">
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+            </article>
+            <article class="card" aria-hidden="true">
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+            </article>
+            <article class="card" aria-hidden="true">
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+            </article>
+            <article class="card" aria-hidden="true">
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+            </article>
+          </div>
+
+          <div id="events-grid" class="grid hidden"></div>
+
+          <div id="events-empty" class="empty-state hidden" role="status">
+            <p id="events-empty-text">No hay eventos publicados para esta selección.</p>
+            <div class="btn-row">
+              <button id="events-reset-btn" type="button" class="btn btn-secondary">
+                Ver todas las universidades
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        SEA Avisos · Comunicación entre los 7 clubs universitarios de la SEA
+      </div>
+    </footer>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="js/public.js"></script>
+  </body>
+</html>
