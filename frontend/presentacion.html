@@ -268,9 +268,14 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
 .fin .l { padding: 80px; display: flex; flex-direction: column; justify-content: center; }
 .fin .l h1 { font-size: 96px; letter-spacing: -0.045em; }
 .fin .l p { font-size: 30px; line-height: 1.35; margin: 30px 0 0; max-width: 640px; }
-.fin .r { padding: 80px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
-.fin .r .seg { font-size: 110px; }
-.url { font-family: var(--mono); font-size: 19px; color: #fff; word-break: break-all; line-height: 1.4; border-top: 1px solid #2f3946; padding-top: 28px; }
+.fin .r { padding: 56px 80px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.fin .r .seg { font-size: 92px; }
+.url { display: flex; align-items: center; gap: 36px; font-family: var(--mono); font-size: 19px; color: #fff; line-height: 1.4; border-top: 1px solid #2f3946; padding-top: 32px; }
+.url > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+.url small { display: block; margin-top: 12px; font-size: 15px; color: var(--muted-dk); word-break: normal; }
+.qr-box { flex: none; width: 260px; height: 260px; background: #fff; box-shadow: 8px 8px 0 var(--orange); }
+.qr-real { display: block; width: 100%; height: 100%; }
+.qr-real path { fill: var(--ink); }
 .url b { display: block; color: var(--orange); font-size: 15px; letter-spacing: .08em; margin-bottom: 6px; font-weight: 600; }
 .ribbon { height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: var(--red); color: #fff; font-family: var(--mono); font-size: 20px; font-weight: 600; }
 .ribbon .unis { margin: 0; gap: 10px; }
@@ -492,7 +497,10 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
       <div class="r blk-ink a r" style="--d:.2">
         <span data-seg="40" id="fin-seg"></span>
         <span class="seg-label" style="margin-top:-14px">segundos para conocernos · ahora, pruébalo</span>
-        <div class="url"><b>LA WEB</b><span id="url"></span></div>
+        <div class="url">
+          <div class="qr-box"><svg class="qr-real" viewBox="-4 -4 37 37" shape-rendering="crispEdges" role="img" aria-label="Código QR: https://d3l6rspsiepg2y.cloudfront.net/"><path d="M0 0h7v1h-7zM9 0h3v1h-3zM13 0h1v1h-1zM18 0h1v1h-1zM20 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM14 1h1v1h-1zM16 1h2v1h-2zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h2v1h-2zM15 2h2v1h-2zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h2v1h-2zM16 3h2v1h-2zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h3v1h-3zM16 4h1v1h-1zM18 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h3v1h-3zM17 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM10 7h3v1h-3zM14 7h3v1h-3zM19 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM11 8h2v1h-2zM17 8h1v1h-1zM20 8h3v1h-3zM25 8h3v1h-3zM0 9h1v1h-1zM2 9h1v1h-1zM8 9h3v1h-3zM14 9h2v1h-2zM17 9h5v1h-5zM23 9h2v1h-2zM26 9h2v1h-2zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h2v1h-2zM11 10h1v1h-1zM15 10h1v1h-1zM20 10h2v1h-2zM1 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h2v1h-2zM15 11h2v1h-2zM18 11h3v1h-3zM22 11h4v1h-4zM0 12h1v1h-1zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM12 12h3v1h-3zM16 12h1v1h-1zM19 12h2v1h-2zM22 12h1v1h-1zM28 12h1v1h-1zM0 13h2v1h-2zM3 13h1v1h-1zM7 13h1v1h-1zM12 13h2v1h-2zM15 13h1v1h-1zM17 13h6v1h-6zM24 13h1v1h-1zM27 13h2v1h-2zM3 14h1v1h-1zM6 14h2v1h-2zM9 14h3v1h-3zM13 14h3v1h-3zM17 14h1v1h-1zM21 14h1v1h-1zM24 14h3v1h-3zM1 15h1v1h-1zM4 15h1v1h-1zM8 15h4v1h-4zM13 15h2v1h-2zM20 15h2v1h-2zM23 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM5 16h3v1h-3zM12 16h1v1h-1zM14 16h4v1h-4zM20 16h1v1h-1zM25 16h2v1h-2zM0 17h1v1h-1zM2 17h1v1h-1zM4 17h2v1h-2zM7 17h2v1h-2zM10 17h1v1h-1zM12 17h1v1h-1zM15 17h2v1h-2zM19 17h6v1h-6zM26 17h3v1h-3zM0 18h2v1h-2zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h9v1h-9zM19 18h1v1h-1zM21 18h2v1h-2zM25 18h1v1h-1zM28 18h1v1h-1zM0 19h1v1h-1zM2 19h1v1h-1zM4 19h2v1h-2zM12 19h1v1h-1zM14 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM3 20h2v1h-2zM6 20h3v1h-3zM10 20h1v1h-1zM17 20h1v1h-1zM20 20h5v1h-5zM26 20h3v1h-3zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h2v1h-2zM0 22h7v1h-7zM9 22h1v1h-1zM13 22h4v1h-4zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h3v1h-3zM0 23h1v1h-1zM6 23h1v1h-1zM12 23h2v1h-2zM15 23h2v1h-2zM18 23h3v1h-3zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM19 24h7v1h-7zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM10 25h2v1h-2zM15 25h2v1h-2zM18 25h2v1h-2zM21 25h1v1h-1zM23 25h1v1h-1zM25 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM9 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM24 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM14 27h3v1h-3zM18 27h1v1h-1zM22 27h1v1h-1zM24 27h3v1h-3zM28 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h1v1h-1zM15 28h3v1h-3zM19 28h1v1h-1zM22 28h3v1h-3zM26 28h1v1h-1z"/></svg></div>
+          <div><b>PRUÉBALO EN EL MÓVIL</b><span id="url"></span><small>Escanea el QR con la cámara</small></div>
+        </div>
       </div>
     </div>
     <div class="ribbon a" style="--d:.4"><span>Hackathon AWS x SEA · Módulo 6</span><div class="unis" id="unis-8"></div></div>
@@ -531,7 +539,7 @@ h1, h2, h3 { font-family: var(--mono); font-weight: 400; margin: 0; letter-spaci
 import { segHTML } from "./js/segments.js";
 
 const DURATION = 40;
-const SITE_URL = "https://d3l6rspsiepg2y.cloudfront.net";
+const SITE_URL = "https://d3l6rspsiepg2y.cloudfront.net/";
 const $ = (s) => document.querySelector(s);
 
 const UNIS = [
@@ -558,7 +566,7 @@ fit();
 const logoBox = (u) => `<div class="u"><img src="${u.logo}" alt="${u.short}" /></div>`;
 $("#unis-2").innerHTML = UNIS.map(logoBox).join("");
 $("#unis-8").innerHTML = UNIS.map(logoBox).join("");
-$("#url").textContent = SITE_URL.replace(/^https?:\/\//, "");
+$("#url").innerHTML = SITE_URL.replace(".cloudfront", "<wbr>.cloudfront");
 
 $("#pills").innerHTML =
   `<div class="pill act">Todas</div>` +
