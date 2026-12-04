@@ -1031,9 +1031,15 @@ a.card:hover .card-cta span {
   line-height: 0;
 }
 
-.uni-logo svg {
+.uni-logo svg,
+.uni-logo img {
   display: block;
   border-radius: 4px;
+}
+
+.uni-logo img {
+  object-fit: contain;
+  background: #ffffff;
 }
 
 .uni-chip {

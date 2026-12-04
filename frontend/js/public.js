@@ -331,7 +331,7 @@ function initFeedPage() {
     nextBoardEl.innerHTML = `
       <div class="blk blk-ink hb-board">
         <div class="hb-board-top">
-          <span class="hb-swatch" style="--uni: ${escapeHtml(uni.color)}" aria-hidden="true"></span>
+          ${getUniversityLogo(uni.id, { size: 18 })}
           <span class="hb-board-meta">${escapeHtml(uni.shortName)} · ${escapeHtml(ev.club)}</span>
           ${isChange ? '<span class="stamp">Cambio</span>' : ""}
         </div>
@@ -454,7 +454,7 @@ function initFeedPage() {
             </div>
             <div class="hb-row-body">
               <div class="hb-row-top">
-                <span class="hb-swatch" style="--uni: ${escapeHtml(uni.color)}" aria-hidden="true"></span>
+                ${getUniversityLogo(uni.id, { size: 18 })}
                 <span class="hb-row-club">${escapeHtml(uni.shortName)} · ${escapeHtml(ev.club)}</span>
                 ${isChange ? '<span class="stamp">Cambio</span>' : ""}
               </div>
