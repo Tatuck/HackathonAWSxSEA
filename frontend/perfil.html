@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mi perfil — SEA Avisos</title>
+    <meta
+      name="description"
+      content="Tu perfil en SEA Avisos: verifica tu correo universitario, guarda tu teléfono y revisa los eventos a los que te has apuntado."
+    />
+    <meta name="theme-color" content="#ff9900" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="perfil">
+    <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="nav-brand" href="index.html" aria-label="SEA Avisos, inicio"><span>Avisos</span></a>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a class="nav-link" href="index.html">Eventos</a>
+          <a class="nav-link" href="admin.html">Organizadores</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Sin sesión -->
+      <section id="profile-guest" class="section hidden" aria-labelledby="guest-heading">
+        <div class="container profile-guest">
+          <div class="page-hero-eyebrow">SEA · Perfil</div>
+          <h1 id="guest-heading">Elige con qué perfil entrar</h1>
+          <p class="page-hero-subtitle">
+            Es una demo sin contraseña. Elige un perfil y verás su correo universitario, su teléfono y
+            los eventos a los que se ha apuntado.
+          </p>
+          <div id="guest-profiles" class="profile-pick-grid" role="list"></div>
+        </div>
+      </section>
+
+      <!-- Con sesión -->
+      <div id="profile-app" class="hidden">
+        <section class="page-hero" data-enter>
+          <div class="container profile-head">
+            <span id="profile-avatar"></span>
+            <div>
+              <div class="page-hero-eyebrow">Mi perfil</div>
+              <h1 id="profile-name" class="profile-name"></h1>
+              <div id="profile-meta" class="profile-meta"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container profile-grid">
+            <!-- Correo universitario -->
+            <article class="card" aria-labelledby="email-heading">
+              <div class="profile-card-head">
+                <h2 id="email-heading">Correo universitario</h2>
+                <span id="email-status"></span>
+              </div>
+              <p class="text-muted">
+                Verificarlo confirma que estudias en tu universidad. Los avisos de los eventos te
+                llegan siempre a este correo.
+              </p>
+
+              <form id="email-form" class="profile-form" novalidate>
+                <div class="field">
+                  <label for="uni-email">Correo</label>
+                  <input
+                    id="uni-email"
+                    name="uniEmail"
+                    type="email"
+                    class="input"
+                    autocomplete="email"
+                    spellcheck="false"
+                    aria-describedby="uni-email-hint uni-email-warn uni-email-error"
+                    required
+                  />
+                  <span id="uni-email-hint" class="field-hint"></span>
+                  <p id="uni-email-warn" class="profile-warn hidden" role="status"></p>
+                  <span id="uni-email-error" class="field-error" role="alert"></span>
+                </div>
+                <div class="btn-row">
+                  <button id="send-code-btn" type="submit" class="btn btn-primary">Enviar código</button>
+                </div>
+              </form>
+
+              <form id="code-form" class="profile-form hidden" novalidate>
+                <div class="field">
+                  <label for="verify-code">Código de 6 dígitos</label>
+                  <input
+                    id="verify-code"
+                    name="code"
+                    class="input otp-input"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    placeholder="000000"
+                    aria-describedby="verify-code-hint verify-code-error"
+                    required
+                  />
+                  <span id="verify-code-hint" class="field-hint"></span>
+                  <span id="verify-code-error" class="field-error" role="alert"></span>
+                </div>
+                <div id="dev-code" class="dev-code hidden" role="status"></div>
+                <div class="btn-row">
+                  <button id="confirm-code-btn" type="submit" class="btn btn-primary">Verificar</button>
+                  <button id="resend-code-btn" type="button" class="btn btn-secondary">Reenviar código</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Teléfono -->
+            <article class="card" aria-labelledby="phone-heading">
+              <div class="profile-card-head">
+                <h2 id="phone-heading">Teléfono</h2>
+                <span class="soon-tag">WhatsApp Business API · próximamente</span>
+              </div>
+              <p class="text-muted">
+                Lo guardamos para cuando los avisos lleguen también por WhatsApp. De momento, el
+                grupo del evento aparece al inscribirte.
+              </p>
+              <form id="phone-form" class="profile-form" novalidate>
+                <div class="field">
+                  <label for="phone">Móvil</label>
+                  <div class="phone-input">
+                    <span class="phone-prefix" aria-hidden="true">+34</span>
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      class="input"
+                      inputmode="tel"
+                      autocomplete="tel-national"
+                      placeholder="612 345 678"
+                      aria-describedby="phone-hint phone-error"
+                      aria-label="Móvil, prefijo +34"
+                    />
+                  </div>
+                  <span id="phone-hint" class="field-hint">Listo para avisos por WhatsApp Business API · próximamente</span>
+                  <span id="phone-error" class="field-error" role="alert"></span>
+                </div>
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-secondary">Guardar teléfono</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Tu club (solo organizadores) -->
+            <article id="club-card" class="card club-card hidden" aria-labelledby="club-heading">
+              <div class="profile-card-head">
+                <h2 id="club-heading">Tu club</h2>
+                <span class="badge-info">Organizadora</span>
+              </div>
+              <p id="club-name" class="club-name"></p>
+              <p class="text-muted">Publica eventos, revisa los inscritos por campus y envía avisos desde el panel.</p>
+              <div class="btn-row">
+                <a class="btn btn-primary" href="admin.html">Ir al panel de organizadores</a>
+              </div>
+            </article>
+
+            <!-- Mis eventos -->
+            <article class="card profile-events-card" aria-labelledby="events-heading">
+              <div class="profile-card-head">
+                <h2 id="events-heading">Mis eventos</h2>
+                <span id="events-count" class="text-muted mono"></span>
+              </div>
+              <ul id="my-events" class="my-events" aria-live="polite"></ul>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>SEA Avisos · Comunicación entre los 7 clubs universitarios de la SEA</span>
+        <a href="admin.html">Panel de organizadores</a>
+      </div>
+    </footer>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="js/session.js"></script>
+    <script type="module" src="js/perfil.js"></script>
+  </body>
+</html>

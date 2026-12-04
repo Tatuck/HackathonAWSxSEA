@@ -8,6 +8,7 @@ import {
   aiDraft,
 } from "./api.js";
 import { UNIVERSITY_LIST, getUniversity } from "./universities.js";
+import { getUser } from "./session.js";
 
 const ANN_TYPE_META = {
   info: { label: "Aviso general", badgeClass: "badge-info" },
@@ -246,8 +247,14 @@ async function loadEventsList({ selectId = "" } = {}) {
       els.manageSelect.appendChild(opt);
     }
 
+    const orgUser = getOrganizer();
+    const clubEvent = orgUser
+      ? events.find((ev) => (ev.club || "").trim().toLowerCase() === (orgUser.club || "").trim().toLowerCase())
+      : null;
     if (previousSelected && events.some((ev) => ev.id === previousSelected)) {
       els.manageSelect.value = previousSelected;
+    } else if (clubEvent) {
+      els.manageSelect.value = clubEvent.id;
     } else if (events.length > 0) {
       els.manageSelect.value = events[0].id;
     }
@@ -913,7 +920,39 @@ function handleDocumentKeydown(event) {
   }
 }
 
+function getOrganizer() {
+  try {
+    const user = getUser();
+    return user && user.role === "organizer" ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+// Sesión de organizadora: rellena el código "demo" y sustituye la petición del código por un aviso.
+function applyOrganizerSession() {
+  const user = getOrganizer();
+  if (!user) return;
+  const label = `Sesión de organizadora: ${user.name || "Organizadora"}${user.club ? ` · ${user.club}` : ""}`;
+  for (const input of [els.evAdminCode, els.manageCode]) {
+    if (!input) continue;
+    input.value = "demo";
+    const field = input.closest(".field");
+    if (!field) continue;
+    for (const child of field.children) {
+      if (child.classList.contains("field-error")) continue;
+      child.classList.add("hidden");
+    }
+    const note = document.createElement("p");
+    note.className = "field-hint organizer-session-note";
+    note.innerHTML = `<strong>${escapeHtml(label)}</strong><br />Código de organizador aplicado automáticamente.`;
+    field.prepend(note);
+  }
+  if (els.evClub && !els.evClub.value && user.club) els.evClub.value = user.club;
+}
+
 function init() {
+  applyOrganizerSession();
   populateUniversitySelect();
   setDefaultEventDate();
 

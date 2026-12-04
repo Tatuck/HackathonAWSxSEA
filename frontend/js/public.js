@@ -1,6 +1,7 @@
 import { listEvents, getEvent, signup } from "./api.js";
 import { MOCK } from "./config.js";
 import { UNIVERSITY_LIST, getUniversity } from "./universities.js";
+import { getUser, updateUser, onUserChange } from "./session.js";
 
 const REFRESH_INTERVAL_MS = 5000;
 const DEFAULT_EVENT_DURATION_MINUTES = 90;
@@ -46,6 +47,19 @@ function safeHttpUrl(raw) {
   } catch {
     return "";
   }
+}
+
+const ICON_CLOCK =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const ICON_PIN =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+
+function buildDateTile(iso) {
+  const parsed = iso ? new Date(iso) : null;
+  if (!parsed || Number.isNaN(parsed.getTime())) return "";
+  const month = new Intl.DateTimeFormat("es-ES", { month: "short" }).format(parsed).replace(".", "");
+  const day = parsed.getDate();
+  return `<span class="date-tile" aria-hidden="true"><span class="date-tile-month">${escapeHtml(month)}</span><span class="date-tile-day">${day}</span></span>`;
 }
 
 function formatEventDate(iso) {
@@ -358,20 +372,23 @@ function initFeedPage() {
         const href = `event.html?id=${encodeURIComponent(ev.id)}`;
 
         return `
-          <a class="card" href="${href}">
-            <div class="card-header">
-              <span class="uni-chip" style="--uni: ${escapeHtml(uni.color)}">${escapeHtml(uni.shortName)}</span>
-              <span class="text-muted mono">${escapeHtml(ev.club)}</span>
+          <a class="card event-card" href="${href}">
+            <div class="event-card-top">
+              ${buildDateTile(ev.date)}
+              <div>
+                <span class="uni-chip" style="--uni: ${escapeHtml(uni.color)}">${escapeHtml(uni.shortName)}</span>
+                <span class="event-club">${escapeHtml(ev.club)}</span>
+              </div>
             </div>
             <h3 class="card-title">${escapeHtml(ev.title)}</h3>
             <div class="card-meta">
-              <span>${escapeHtml(formatEventDate(ev.date))}</span>
-              <span>${escapeHtml(ev.location)}</span>
+              <span class="meta-item">${ICON_CLOCK}${escapeHtml(formatEventDate(ev.date))}</span>
+              <span class="meta-item">${ICON_PIN}${escapeHtml(ev.location)}</span>
             </div>
             ${stackHtml}
             <div class="card-footer">
               <span class="mono">${escapeHtml(formatSignupCount(count))}</span>
-              <span>Ver detalles →</span>
+              <span class="card-cta">Ver evento <span aria-hidden="true">→</span></span>
             </div>
           </a>
         `;
@@ -464,9 +481,9 @@ function initEventPage() {
   const annEmptyEl = document.getElementById("announcements-empty");
 
   const signupCardEl = document.getElementById("signup-card");
-  const signupFormEl = document.getElementById("signup-form");
-  const signupUniversityEl = document.getElementById("signup-university");
-  const signupSubmitEl = document.getElementById("signup-submit");
+  const signupGateEl = document.getElementById("signup-gate");
+  const signupCtaEl = document.getElementById("event-signup-cta");
+  const alreadyBadgeEl = document.getElementById("event-already-badge");
 
   const successCardEl = document.getElementById("signup-success");
   const successMessageEl = document.getElementById("success-message");
@@ -504,18 +521,6 @@ function initEventPage() {
     if (errorSectionEl) errorSectionEl.classList.remove("hidden");
   }
 
-  function populateUniversitySelect() {
-    if (!signupUniversityEl) return;
-    const fragment = document.createDocumentFragment();
-    for (const uni of UNIVERSITY_LIST) {
-      const opt = document.createElement("option");
-      opt.value = uni.id;
-      opt.textContent = `${uni.shortName} — ${uni.name}`;
-      fragment.appendChild(opt);
-    }
-    signupUniversityEl.appendChild(fragment);
-  }
-
   function renderEventHeader(ev) {
     const uni = getUniversity(ev.university);
     document.title = `${ev.title} — SEA Avisos`;
@@ -533,15 +538,7 @@ function initEventPage() {
       descriptionEl.classList.toggle("hidden", !ev.description);
     }
 
-    if (directWhatsappEl) {
-      const waUrl = safeHttpUrl(ev.whatsappGroupUrl);
-      if (waUrl) {
-        directWhatsappEl.href = waUrl;
-        directWhatsappEl.classList.remove("hidden");
-      } else {
-        directWhatsappEl.classList.add("hidden");
-      }
-    }
+    renderSignupState();
 
     const gcalUrl = buildGoogleCalendarUrl(ev);
     if (eventGcalBtn) eventGcalBtn.href = gcalUrl;
@@ -641,9 +638,11 @@ function initEventPage() {
       if (!data || !data.event) {
         throw new Error("Evento no encontrado.");
       }
-      currentEvent = data.event;
 
+      const firstLoad = !currentEvent;
+      currentEvent = data.event;
       renderEventHeader(data.event);
+      if (firstLoad) renderSignupGate();
       renderAttendance(data.signupCount, data.byUniversity, {
         announceIncrease: silent && announceIncrease,
       });
@@ -750,7 +749,7 @@ function initEventPage() {
         name: randomName,
         email,
         university: randomUni.id,
-        channels: ["email", "whatsapp"],
+        channels: ["email"],
       });
 
       await refreshEvent({ silent: true, announceIncrease: true });
@@ -765,81 +764,137 @@ function initEventPage() {
     }
   }
 
-  function setFieldError(id, message) {
-    const el = document.getElementById(id);
+  function isSignedUp(user) {
+    return Boolean(
+      user && Array.isArray(user.signedUpEvents) && user.signedUpEvents.includes(eventId)
+    );
+  }
+
+  function setFormError(message) {
+    const el = document.getElementById("error-form");
     if (el) el.textContent = message || "";
   }
 
-  function clearAllErrors() {
-    setFieldError("error-name", "");
-    setFieldError("error-email", "");
-    setFieldError("error-university", "");
-    setFieldError("error-channels", "");
-    setFieldError("error-form", "");
+  // WhatsApp del grupo + CTA del hero: solo visibles si el usuario ya está inscrito.
+  function renderSignupState() {
+    const user = getUser();
+    const signedUp = isSignedUp(user);
+    const waUrl = safeHttpUrl(currentEvent?.whatsappGroupUrl);
+    if (directWhatsappEl) {
+      if (signedUp && waUrl) {
+        directWhatsappEl.href = waUrl;
+        directWhatsappEl.classList.remove("hidden");
+      } else {
+        directWhatsappEl.classList.add("hidden");
+      }
+    }
+    if (alreadyBadgeEl) alreadyBadgeEl.classList.toggle("hidden", !signedUp);
+    if (signupCtaEl) signupCtaEl.classList.toggle("hidden", signedUp);
   }
 
-  function readSelectedChannels() {
-    if (!signupFormEl) return [];
-    const checked = signupFormEl.querySelectorAll('input[name="channels"]:checked');
-    return Array.from(checked).map((input) => input.value);
+  function renderSignupGate() {
+    renderSignupState();
+    if (!signupGateEl) return;
+    setFormError("");
+    const user = getUser();
+
+    if (successCardEl && !successCardEl.classList.contains("hidden")) return;
+
+    if (!user) {
+      signupGateEl.innerHTML = `
+        <div class="gate-card">
+          <p class="gate-title">Entra con tu perfil de estudiante para apuntarte con un clic</p>
+          <p class="text-muted">
+            Usa el botón <strong>«Entrar como…»</strong> de la barra superior
+            <span class="gate-arrow" aria-hidden="true">↗</span>
+          </p>
+        </div>`;
+      return;
+    }
+
+    if (isSignedUp(user)) {
+      const waUrl = safeHttpUrl(currentEvent?.whatsappGroupUrl);
+      signupGateEl.innerHTML = `
+        <div class="gate-card gate-card-done">
+          <p class="gate-title">✓ Ya estás inscrito</p>
+          <p class="text-muted">Los avisos de este evento llegan a ${escapeHtml(user.uniEmail || "tu correo")}.</p>
+          ${
+            waUrl
+              ? `<a class="btn btn-whatsapp btn-lg" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">Abrir grupo de WhatsApp</a>`
+              : `<p class="text-muted">El club todavía no ha añadido el grupo de WhatsApp.</p>`
+          }
+        </div>`;
+      return;
+    }
+
+    if (!user.uniEmailVerified) {
+      signupGateEl.innerHTML = `
+        <div class="gate-card">
+          <p class="gate-title">Verifica tu correo universitario para inscribirte</p>
+          <p class="text-muted">Solo los estudiantes verificados pueden apuntarse a los eventos de la SEA.</p>
+          <a class="btn btn-primary btn-lg" href="perfil.html">Ir a mi perfil</a>
+        </div>`;
+      return;
+    }
+
+    const uni = getUniversity(user.university);
+    signupGateEl.innerHTML = `
+      <div class="gate-card">
+        <div class="gate-profile">
+          <span class="gate-avatar" aria-hidden="true">${escapeHtml(
+            (user.name || "?").trim().charAt(0).toUpperCase()
+          )}</span>
+          <div>
+            <p class="gate-name">${escapeHtml(user.name || "")}</p>
+            <span class="uni-chip" style="--uni:${escapeHtml(uni.color)}">${escapeHtml(uni.shortName || uni.name)}</span>
+          </div>
+        </div>
+        <p class="gate-email"><span class="mono">${escapeHtml(user.uniEmail || "")}</span> <span class="gate-ok">✓ verificado</span></p>
+        <button id="one-click-signup" type="button" class="btn btn-primary btn-lg gate-btn">Apuntarme con un clic</button>
+      </div>`;
+    document.getElementById("one-click-signup")?.addEventListener("click", handleOneClickSignup);
   }
 
-  function validateForm() {
-    clearAllErrors();
-    const nameInput = document.getElementById("signup-name");
-    const emailInput = document.getElementById("signup-email");
-
-    const name = (nameInput?.value || "").trim();
-    const email = (emailInput?.value || "").trim();
-    const university = (signupUniversityEl?.value || "").trim();
-    const channels = readSelectedChannels();
-
-    let firstInvalid = null;
-
-    if (!name) {
-      setFieldError("error-name", "Introduce tu nombre y apellidos.");
-      firstInvalid = firstInvalid || nameInput;
+  async function handleOneClickSignup(e) {
+    const btn = e.currentTarget;
+    const user = getUser();
+    if (!user || !user.uniEmailVerified) {
+      renderSignupGate();
+      return;
     }
-
-    if (!email || !EMAIL_PATTERN.test(email)) {
-      setFieldError("error-email", "Introduce un correo electrónico válido.");
-      firstInvalid = firstInvalid || emailInput;
+    setFormError("");
+    btn.disabled = true;
+    btn.textContent = "Inscribiendo…";
+    try {
+      const res = await signup(eventId, {
+        name: user.name,
+        email: user.uniEmail,
+        university: user.university,
+        channels: ["email"],
+      });
+      const prev = Array.isArray(user.signedUpEvents) ? user.signedUpEvents : [];
+      showSuccessScreen(res, user.uniEmail);
+      updateUser({ signedUpEvents: prev.includes(eventId) ? prev : [...prev, eventId] });
+      showToast("Inscripción confirmada.", "success");
+      refreshEvent({ silent: true });
+    } catch (err) {
+      const msg = err?.message || "No se pudo completar la inscripción. Inténtalo de nuevo.";
+      setFormError(msg);
+      showToast(msg, "error");
+      btn.disabled = false;
+      btn.textContent = "Apuntarme con un clic";
     }
-
-    const validUni = UNIVERSITY_LIST.some((u) => u.id === university);
-    if (!validUni) {
-      setFieldError("error-university", "Selecciona tu universidad.");
-      firstInvalid = firstInvalid || signupUniversityEl;
-    }
-
-    if (channels.length === 0) {
-      setFieldError("error-channels", "Elige al menos un canal para recibir avisos.");
-      firstInvalid = firstInvalid || signupFormEl?.querySelector('input[name="channels"]');
-    }
-
-    if (firstInvalid) {
-      firstInvalid.focus();
-      return null;
-    }
-
-    return { name, email, university, channels };
   }
 
-  function showSuccessScreen(response, selectedChannels) {
+  function showSuccessScreen(response, email) {
     if (signupCardEl) signupCardEl.classList.add("hidden");
     if (successCardEl) successCardEl.classList.remove("hidden");
 
-    const wantedEmail = selectedChannels.includes("email");
     if (successMessageEl) {
-      if (wantedEmail && response?.emailSent !== false) {
-        successMessageEl.textContent =
-          "Te hemos enviado la confirmación a tu correo con los detalles y el archivo para tu calendario (.ics).";
-      } else if (wantedEmail && response?.emailSent === false) {
-        successMessageEl.textContent =
-          "Tu inscripción está registrada. El correo automático no se pudo entregar (revisa si tu dirección está verificada en el entorno de pruebas).";
+      if (response?.emailSent === false) {
+        successMessageEl.textContent = `Tu inscripción está registrada. El correo de confirmación a ${email} no se pudo entregar (revisa si tu dirección está verificada en el entorno de pruebas).`;
       } else {
-        successMessageEl.textContent =
-          "Tu inscripción está registrada. Únete al grupo de WhatsApp para recibir los avisos del evento.";
+        successMessageEl.textContent = `Te hemos enviado la confirmación a ${email} con los detalles y el archivo para tu calendario (.ics).`;
       }
     }
 
@@ -858,44 +913,15 @@ function initEventPage() {
     successCardEl?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  if (signupFormEl) {
-    signupFormEl.addEventListener("input", (e) => {
-      const target = e.target;
-      if (!(target instanceof HTMLElement)) return;
-      if (target.id === "signup-name") setFieldError("error-name", "");
-      if (target.id === "signup-email") setFieldError("error-email", "");
-      if (target.id === "signup-university") setFieldError("error-university", "");
-      if (target.getAttribute("name") === "channels") setFieldError("error-channels", "");
-      setFieldError("error-form", "");
-    });
-
-    signupFormEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const payload = validateForm();
-      if (!payload) return;
-
-      if (signupSubmitEl) {
-        signupSubmitEl.disabled = true;
-        signupSubmitEl.textContent = "Inscribiendo…";
-      }
-
-      try {
-        const res = await signup(eventId, payload);
-        showToast("Inscripción confirmada.", "success");
-        showSuccessScreen(res, payload.channels);
-        refreshEvent({ silent: true, announceIncrease: false });
-      } catch (err) {
-        const msg = err?.message || "No se pudo completar la inscripción. Inténtalo de nuevo.";
-        setFieldError("error-form", msg);
-        showToast(msg, "error");
-      } finally {
-        if (signupSubmitEl) {
-          signupSubmitEl.disabled = false;
-          signupSubmitEl.textContent = "Inscribirme al evento";
-        }
-      }
-    });
-  }
+  onUserChange(() => {
+    // Si cambia de perfil, salimos de la pantalla de éxito y repintamos.
+    const user = getUser();
+    if (successCardEl && !successCardEl.classList.contains("hidden") && !isSignedUp(user)) {
+      successCardEl.classList.add("hidden");
+      signupCardEl?.classList.remove("hidden");
+    }
+    renderSignupGate();
+  });
 
   if (openQrBtn) {
     openQrBtn.addEventListener("click", openQrModal);
@@ -951,7 +977,6 @@ function initEventPage() {
     return;
   }
 
-  populateUniversitySelect();
   refreshEvent({ silent: false }).then(() => {
     if (currentEvent) {
       refreshTimerId = window.setInterval(() => {

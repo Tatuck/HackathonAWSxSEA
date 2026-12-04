@@ -16,7 +16,7 @@
 
     <header class="site-header">
       <div class="container nav">
-        <a class="nav-brand" href="index.html">SEA Avisos</a>
+        <a class="nav-brand" href="index.html" aria-label="SEA Avisos, inicio"><span>Avisos</span></a>
         <nav class="nav-links" aria-label="Navegación principal">
           <a class="nav-link active" href="index.html" aria-current="page">Eventos</a>
           <a class="nav-link" href="admin.html">Organizadores</a>
@@ -25,22 +25,97 @@
     </header>
 
     <main id="main">
-      <section class="page-hero" data-enter>
+      <section class="home-hero" data-enter aria-labelledby="hero-heading">
+        <div class="container home-hero-grid">
+          <div>
+            <p class="page-hero-eyebrow">Red SEA · 7 clubs universitarios</p>
+            <h1 id="hero-heading">Eventos de los clubs de la SEA, con avisos <em>por correo y WhatsApp</em></h1>
+            <p class="page-hero-subtitle">
+              No sustituimos WhatsApp, lo organizamos. Te apuntas desde cualquier campus y solo te
+              llegan los cambios de aula y recordatorios de los eventos a los que vas.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn-primary btn-lg" href="#events-heading">Ver próximos eventos</a>
+              <a class="btn btn-secondary btn-lg" href="admin.html">Publicar un evento</a>
+            </div>
+            <ul class="hero-facts">
+              <li><strong>7</strong>universidades en un solo tablón</li>
+              <li><strong>2</strong>canales: correo y WhatsApp</li>
+              <li><strong>.ics</strong>con la fecha para tu calendario</li>
+            </ul>
+          </div>
+
+          <div class="app-frame" aria-hidden="true">
+            <div class="app-frame-bar"><i></i><i></i><i></i><span>sea-avisos / aviso enviado</span></div>
+            <div class="app-frame-body">
+              <div class="mock-event">
+                <span class="date-tile"><span class="date-tile-month">dic</span><span class="date-tile-day">7</span></span>
+                <div>
+                  <p class="mock-event-title">Taller práctico: Despliegue Serverless en AWS</p>
+                  <p class="mock-event-meta">UC3M Start &amp; Cloud Club · Campus Leganés</p>
+                </div>
+              </div>
+              <div class="mock-notice">
+                <div class="mock-notice-head"><b>Cambio</b><span>hace 2 min</span></div>
+                <p>Nos movemos al Lab 2.1.C04 por aforo. Misma hora, 17:30.</p>
+              </div>
+              <div class="mock-channels">
+                <div class="mock-channel">
+                  <span class="mock-channel-icon is-mail">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                  </span>
+                  <span><strong>23</strong>correos enviados</span>
+                </div>
+                <div class="mock-channel">
+                  <span class="mock-channel-icon is-wa">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm5.3 13.6c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.2.4.1.6 0l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg>
+                  </span>
+                  <span><strong>1</strong>texto listo para el grupo</span>
+                </div>
+              </div>
+              <div class="mock-bubble">
+                ⚠️ <b>Cambio en el taller Serverless</b><br />
+                Nos movemos al Lab 2.1.C04. Misma hora, 17:30.<br />
+                <a>sea-avisos/event.html?id=…</a>
+                <small>18:04 ✓✓</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="how-heading">
         <div class="container">
-          <p class="page-hero-eyebrow">Red SEA · 7 clubs universitarios</p>
-          <h1>No sustituimos WhatsApp, lo organizamos</h1>
-          <p class="page-hero-subtitle">
-            Consulta los eventos abiertos de UC3M, UPM, ICADE, UCJC, UCM, UEM y CUNEF. Inscríbete en
-            segundos y recibe los cambios de aula o recordatorios por correo y en el grupo de
-            WhatsApp del evento.
-          </p>
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">Cómo funciona</span>
+              <h2 id="how-heading">Del anuncio del club al aviso en tu móvil</h2>
+            </div>
+          </div>
+          <ol class="steps">
+            <li class="step">
+              <h3>El club publica el evento</h3>
+              <p>Con fecha, aula y el enlace al grupo de WhatsApp. Aparece al momento en este tablón.</p>
+            </li>
+            <li class="step">
+              <h3>Te apuntas desde tu campus</h3>
+              <p>Nombre, correo y universidad. Recibes la confirmación con el archivo .ics para tu calendario.</p>
+            </li>
+            <li class="step">
+              <h3>Solo te llega lo tuyo</h3>
+              <p>Si cambia el aula o se acerca la fecha, el club avisa a los inscritos por correo y en el grupo.</p>
+            </li>
+          </ol>
         </div>
       </section>
 
       <section class="section" aria-labelledby="events-heading">
         <div class="container">
           <div class="section-header">
-            <h2 id="events-heading">Próximos eventos</h2>
+            <div>
+              <span class="section-kicker">Tablón SEA</span>
+              <h2 id="events-heading">Próximos eventos</h2>
+            </div>
             <p id="events-count" class="text-muted mono" aria-live="polite"></p>
           </div>
 
@@ -90,12 +165,14 @@
 
     <footer class="site-footer">
       <div class="container">
-        SEA Avisos · Comunicación entre los 7 clubs universitarios de la SEA
+        <span>SEA Avisos · Comunicación entre los 7 clubs universitarios de la SEA</span>
+        <a href="admin.html">Panel de organizadores</a>
       </div>
     </footer>
 
     <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+    <script type="module" src="js/session.js"></script>
     <script type="module" src="js/public.js"></script>
   </body>
 </html>

@@ -93,3 +93,19 @@ export function aiDraft(id, note) {
     body: { eventId: id, note },
   });
 }
+
+export function verifyStart(email, university) {
+  if (MOCK) return mock.verifyStart(email, university);
+  return request("/verify/start", {
+    method: "POST",
+    body: { email, university },
+  });
+}
+
+export function verifyConfirm(email, code) {
+  if (MOCK) return mock.verifyConfirm(email, code);
+  return request("/verify/confirm", {
+    method: "POST",
+    body: { email, code },
+  });
+}

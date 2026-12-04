@@ -254,7 +254,7 @@
 
     <header class="site-header">
       <div class="container nav">
-        <a class="nav-brand" href="./index.html">SEA Avisos</a>
+        <a class="nav-brand" href="./index.html" aria-label="SEA Avisos, inicio"><span>Avisos</span></a>
         <nav class="nav-links" aria-label="Navegación principal">
           <a class="nav-link" href="./index.html">Eventos</a>
           <a class="nav-link active" href="./admin.html" aria-current="page">Organizadores</a>
@@ -264,13 +264,20 @@
 
     <main id="main">
       <section class="page-hero" data-enter>
-        <div class="container">
-          <div class="page-hero-eyebrow">SEA · Panel de clubes</div>
-          <h1>Panel de organizadores</h1>
-          <p class="page-hero-subtitle">
-            Publica eventos abiertos a todas las universidades, revisa los inscritos por campus y
-            envía avisos por correo con texto listo para reenviar a WhatsApp.
-          </p>
+        <div class="container admin-hero-grid">
+          <div>
+            <div class="page-hero-eyebrow">SEA · Panel de clubs</div>
+            <h1>Panel de organizadores</h1>
+            <p class="page-hero-subtitle">
+              Publica eventos abiertos a las siete universidades, revisa los inscritos por campus y
+              envía avisos por correo con el texto listo para reenviar al grupo de WhatsApp.
+            </p>
+          </div>
+          <ol class="admin-hero-steps">
+            <li><a href="#heading-create">Crea el evento con tu código de organizador</a></li>
+            <li><a href="#heading-manage">Carga los inscritos con ese código</a></li>
+            <li>Envía avisos y recordatorios a quien se apuntó</li>
+          </ol>
         </div>
       </section>
 
@@ -533,7 +540,7 @@
                         placeholder="Ej. Cambiamos al aula 2.1B por aforo"
                       />
                       <button type="button" id="ai-draft-btn" class="btn btn-ai">
-                        ✨ Redactar con IA
+                        Redactar con IA
                       </button>
                     </div>
                   </div>
@@ -615,7 +622,8 @@
 
     <footer class="site-footer">
       <div class="container">
-        SEA Avisos · Comunicación coordinada entre los clubs universitarios de SEA.
+        <span>SEA Avisos · Comunicación coordinada entre los clubs universitarios de la SEA</span>
+        <a href="./index.html">Ver el tablón de eventos</a>
       </div>
     </footer>
 
@@ -696,6 +704,7 @@
       aria-atomic="true"
     ></div>
 
+    <script type="module" src="js/session.js"></script>
     <script type="module" src="./js/admin.js"></script>
   </body>
 </html>

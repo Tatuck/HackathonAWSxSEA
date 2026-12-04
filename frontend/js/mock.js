@@ -550,3 +550,40 @@ export async function aiDraft(id, note) {
     ].join("\n"),
   };
 }
+
+// --- Verificación del correo universitario (PLAN.md 10.1) ---
+const verifyCodes = new Map(); // email -> {code, expiresAt, attempts}
+const VERIFY_TTL_MS = 10 * 60 * 1000;
+const VERIFY_MAX_ATTEMPTS = 5;
+
+function normEmail(email) {
+  return String(email || "").trim().toLowerCase();
+}
+
+export async function verifyStart(email, university) {
+  await delay();
+  const key = normEmail(email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(key)) {
+    throw httpError(400, "Introduce un correo electrónico válido.");
+  }
+  if (!UNIVERSITIES[university]) {
+    throw httpError(400, "Universidad no válida.");
+  }
+  const code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
+  verifyCodes.set(key, { code, expiresAt: Date.now() + VERIFY_TTL_MS, attempts: 0 });
+  return { ok: true, emailSent: false, devCode: code };
+}
+
+export async function verifyConfirm(email, code) {
+  await delay();
+  const entry = verifyCodes.get(normEmail(email));
+  if (!entry || entry.expiresAt < Date.now() || entry.attempts >= VERIFY_MAX_ATTEMPTS) {
+    throw httpError(400, "Código incorrecto o caducado");
+  }
+  if (String(code || "").trim() !== entry.code) {
+    entry.attempts += 1;
+    throw httpError(400, "Código incorrecto o caducado");
+  }
+  verifyCodes.delete(normEmail(email));
+  return { verified: true };
+}
