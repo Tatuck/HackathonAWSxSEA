@@ -46,9 +46,20 @@ export function listEvents() {
   return request("/events");
 }
 
-export function createEvent(data) {
+export async function createEvent(data) {
   if (MOCK) return mock.createEvent(data);
-  return request("/events", { method: "POST", body: data });
+  // Si el despliegue tiene EVENT_CREATE_KEY, la API responde 401 y se pide la clave una vez.
+  const send = () =>
+    request("/events", { method: "POST", body: { ...data, createKey: sessionStorage.getItem("seaCreateKey") || "" } });
+  try {
+    return await send();
+  } catch (err) {
+    if (err.status !== 401) throw err;
+    const key = window.prompt("Clave de organizador para publicar eventos:");
+    if (!key) throw err;
+    sessionStorage.setItem("seaCreateKey", key.trim());
+    return send();
+  }
 }
 
 export function getEvent(id) {
@@ -95,11 +106,11 @@ export function remind(id, code) {
   });
 }
 
-export function aiDraft(id, note) {
+export function aiDraft(id, note, code) {
   if (MOCK) return mock.aiDraft(id, note);
   return request("/ai/draft", {
     method: "POST",
-    body: { eventId: id, note },
+    body: { eventId: id, note, adminCode: code },
   });
 }
 

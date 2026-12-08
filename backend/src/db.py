@@ -5,6 +5,7 @@ Decimal; la conversión a JSON la hace app.py.
 """
 
 import os
+import time
 from datetime import datetime, timezone
 
 import boto3
@@ -139,3 +140,21 @@ def get_profile(email: str) -> dict | None:
     resp = _table().get_item(Key={"PK": _user_pk(email), "SK": "PROFILE"})
     item = resp.get("Item")
     return _strip(item) if item else None
+
+
+# ---------- límite de peticiones por IP ----------
+
+def hit_rate(key: str, window_s: int) -> int:
+    """Suma 1 al contador de `key` en la ventana actual y devuelve el total.
+
+    expiresAt es el atributo TTL de la tabla: DynamoDB borra solo los contadores viejos.
+    """
+    now = int(time.time())
+    start = now - now % window_s
+    resp = _table().update_item(
+        Key={"PK": f"RATE#{key}", "SK": str(start)},
+        UpdateExpression="ADD hits :one SET expiresAt = :exp",
+        ExpressionAttributeValues={":one": 1, ":exp": start + 2 * window_s},
+        ReturnValues="UPDATED_NEW",
+    )
+    return int(resp["Attributes"]["hits"])

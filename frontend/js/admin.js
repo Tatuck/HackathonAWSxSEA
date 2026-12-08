@@ -631,7 +631,7 @@ async function draftWithAi() {
   const btn = $("ai-btn");
   busy(btn, true, "Redactando…");
   try {
-    const res = await aiDraft(state.current.event.id, note);
+    const res = await aiDraft(state.current.event.id, note, state.current.code);
     const body = res?.email?.body?.trim() || res?.whatsapp?.trim();
     if (!body) throw new Error("vacío");
     $("ann-message").value = body.slice(0, 500);
@@ -729,6 +729,7 @@ function closePresent() {
 function startPoll() {
   stopPoll();
   state.pollId = setInterval(() => {
+    if (document.hidden) return; // sin pestaña visible no se gastan peticiones
     renderCountdown();
     refreshCurrent();
   }, 8000);

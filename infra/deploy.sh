@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Despliega el backend de SEA Avisos: DynamoDB + rol IAM + Lambda + Function URL.
 # Idempotente. Uso:
-#   SENDER_EMAIL=tu@correo FRONTEND_URL=http://... BEDROCK_MODEL_ID=... ./infra/deploy.sh
+#   SENDER_EMAIL=tu@correo FRONTEND_URL=https://xxx.cloudfront.net ./infra/deploy.sh
+# Opcionales: BEDROCK_MODEL_ID (IA; vacío = desactivada), EVENT_CREATE_KEY (clave para
+# publicar eventos; si no se da, se reutiliza la actual o se genera una),
+# MAX_CONCURRENCY (Lambdas a la vez, 5 por defecto), RATE_LIMIT_PER_HOUR (POST por IP, 30).
 set -euo pipefail
 
 export AWS_REGION="eu-west-1"
@@ -20,6 +23,13 @@ TABLE_NAME="${TABLE_NAME:-sea-avisos}"
 SENDER_EMAIL="${SENDER_EMAIL:-}"
 FRONTEND_URL="${FRONTEND_URL:-}"
 BEDROCK_MODEL_ID="${BEDROCK_MODEL_ID:-}"
+EVENT_CREATE_KEY="${EVENT_CREATE_KEY:-}"
+MAX_CONCURRENCY="${MAX_CONCURRENCY:-5}"
+RATE_LIMIT_PER_HOUR="${RATE_LIMIT_PER_HOUR:-30}"
+# Capacidad aprovisionada dentro de la capa gratuita permanente de DynamoDB (25 RCU / 25 WCU):
+# además de salir gratis, es un techo de gasto aunque alguien abuse de la API.
+RCU=20
+WCU=10
 
 log() { echo "==> $*" >&2; }
 
@@ -32,9 +42,25 @@ else
     --table-name "$TABLE" \
     --attribute-definitions AttributeName=PK,AttributeType=S AttributeName=SK,AttributeType=S \
     --key-schema AttributeName=PK,KeyType=HASH AttributeName=SK,KeyType=RANGE \
-    --billing-mode PAY_PER_REQUEST >/dev/null
+    --billing-mode PROVISIONED \
+    --provisioned-throughput ReadCapacityUnits=$RCU,WriteCapacityUnits=$WCU >/dev/null
 fi
 aws dynamodb wait table-exists --table-name "$TABLE"
+if [ "$(aws dynamodb describe-table --table-name "$TABLE" \
+      --query 'Table.BillingModeSummary.BillingMode' --output text)" = "PAY_PER_REQUEST" ]; then
+  log "Pasando $TABLE a capacidad aprovisionada ($RCU RCU / $WCU WCU, capa gratuita)"
+  aws dynamodb update-table --table-name "$TABLE" --billing-mode PROVISIONED \
+    --provisioned-throughput ReadCapacityUnits=$RCU,WriteCapacityUnits=$WCU >/dev/null \
+    || log "AVISO: no se pudo cambiar el modo de facturación (solo se permite una vez cada 24 h)"
+  aws dynamodb wait table-exists --table-name "$TABLE"
+fi
+# TTL: DynamoDB borra solo los códigos de verificación y los contadores de peticiones caducados
+if [ "$(aws dynamodb describe-time-to-live --table-name "$TABLE" \
+      --query 'TimeToLiveDescription.TimeToLiveStatus' --output text)" = "DISABLED" ]; then
+  aws dynamodb update-time-to-live --table-name "$TABLE" \
+    --time-to-live-specification "Enabled=true,AttributeName=expiresAt" >/dev/null
+  log "TTL activado sobre expiresAt"
+fi
 log "Tabla $TABLE lista"
 
 # ---------- 2. Rol IAM ----------
@@ -83,8 +109,15 @@ PY
 fi
 
 # ---------- 4. Lambda ----------
-ENV_JSON="$(python3 -c 'import json,sys; print(json.dumps({"Variables": dict(zip(["TABLE_NAME","SENDER_EMAIL","FRONTEND_URL","BEDROCK_MODEL_ID"], sys.argv[1:]))}))' \
-  "$TABLE_NAME" "$SENDER_EMAIL" "$FRONTEND_URL" "$BEDROCK_MODEL_ID")"
+if [ -z "$EVENT_CREATE_KEY" ]; then
+  EVENT_CREATE_KEY="$(aws lambda get-function-configuration --function-name "$FUNCTION" \
+    --query 'Environment.Variables.EVENT_CREATE_KEY' --output text 2>/dev/null || true)"
+  if [ -z "$EVENT_CREATE_KEY" ] || [ "$EVENT_CREATE_KEY" = "None" ]; then
+    EVENT_CREATE_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(9))')"
+  fi
+fi
+ENV_JSON="$(python3 -c 'import json,sys; print(json.dumps({"Variables": dict(zip(["TABLE_NAME","SENDER_EMAIL","FRONTEND_URL","BEDROCK_MODEL_ID","EVENT_CREATE_KEY","RATE_LIMIT_PER_HOUR"], sys.argv[1:]))}))' \
+  "$TABLE_NAME" "$SENDER_EMAIL" "$FRONTEND_URL" "$BEDROCK_MODEL_ID" "$EVENT_CREATE_KEY" "$RATE_LIMIT_PER_HOUR")"
 
 if aws lambda get-function --function-name "$FUNCTION" >/dev/null 2>&1; then
   log "Actualizando código de $FUNCTION"
@@ -119,8 +152,29 @@ else
 fi
 log "Lambda $FUNCTION lista"
 
+# Techo de gasto: como mucho MAX_CONCURRENCY ejecuciones a la vez. Las cuentas nuevas con
+# límite de concurrencia 10 no pueden reservar; en ese caso el propio límite ya hace de techo.
+if aws lambda put-function-concurrency --function-name "$FUNCTION" \
+    --reserved-concurrent-executions "$MAX_CONCURRENCY" >/dev/null 2>&1; then
+  log "Concurrencia máxima: $MAX_CONCURRENCY"
+else
+  log "AVISO: no se pudo reservar concurrencia (cuenta con límite bajo); se usa el límite de la cuenta"
+fi
+
+# Logs de CloudWatch: 7 días en lugar de para siempre
+LOG_GROUP="/aws/lambda/$FUNCTION"
+aws logs create-log-group --log-group-name "$LOG_GROUP" >/dev/null 2>&1 || true
+aws logs put-retention-policy --log-group-name "$LOG_GROUP" --retention-in-days 7
+log "Retención de logs: 7 días"
+
 # ---------- 5. Function URL ----------
-CORS='{"AllowOrigins":["*"],"AllowMethods":["GET","POST"],"AllowHeaders":["content-type"]}'
+# Con FRONTEND_URL solo esa web (y el servidor local) puede llamar a la API desde un navegador
+if [ -n "$FRONTEND_URL" ]; then
+  ORIGINS="\"${FRONTEND_URL%/}\",\"http://localhost:8000\",\"http://localhost:8765\""
+else
+  ORIGINS='"*"'
+fi
+CORS="{\"AllowOrigins\":[$ORIGINS],\"AllowMethods\":[\"GET\",\"POST\"],\"AllowHeaders\":[\"content-type\"]}"
 if API_URL="$(aws lambda get-function-url-config --function-name "$FUNCTION" \
     --query 'FunctionUrl' --output text 2>/dev/null)"; then
   log "Function URL ya existe; actualizando CORS"
@@ -161,4 +215,6 @@ echo
 echo "============================================================"
 echo "API_URL=$API_URL"
 echo "============================================================"
-echo "Pon esta URL en frontend/js/config.js (API_URL) y MOCK = false."
+echo "EVENT_CREATE_KEY=$EVENT_CREATE_KEY   (clave para publicar eventos desde la web)"
+echo "============================================================"
+echo "Siguiente paso: API_URL=$API_URL ./infra/deploy-front.sh"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Carga datos de ejemplo en SEA Avisos: 4 eventos y ~10 inscripciones.
-# Uso: infra/seed.sh <API_URL>
+# Uso: EVENT_CREATE_KEY=<clave que imprime deploy.sh> infra/seed.sh <API_URL>
 set -euo pipefail
 
 if [ $# -lt 1 ] || [ -z "${1:-}" ]; then
@@ -29,7 +29,7 @@ event_id() {
 create_event() {
   # create_event <title> <club> <university> <days> <location> <description> <wa>
   local body
-  body=$(TITLE="$1" CLUB="$2" UNI="$3" DATE="$(future_date "$4")" LOC="$5" DESC="$6" WA="$7" python3 -c '
+  body=$(KEY="${EVENT_CREATE_KEY:-}" TITLE="$1" CLUB="$2" UNI="$3" DATE="$(future_date "$4")" LOC="$5" DESC="$6" WA="$7" python3 -c '
 import json, os
 print(json.dumps({
     "title": os.environ["TITLE"],
@@ -40,6 +40,7 @@ print(json.dumps({
     "description": os.environ["DESC"],
     "whatsappGroupUrl": os.environ["WA"],
     "adminCode": "demo",
+    "createKey": os.environ["KEY"],
 }, ensure_ascii=False))')
   post /events "$body" | event_id
 }

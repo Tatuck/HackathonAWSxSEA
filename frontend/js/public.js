@@ -3,7 +3,7 @@ import { UNIVERSITY_LIST, getUniversity, getUniversityLogo } from "./universitie
 import { getUser, updateUser, onUserChange, syncSignedUpEvents } from "./session.js";
 import { segHTML, segDate, daysUntil } from "./segments.js";
 
-const REFRESH_INTERVAL_MS = 5000;
+const REFRESH_INTERVAL_MS = 10000;
 const DEFAULT_EVENT_DURATION_MINUTES = 90;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -1065,6 +1065,7 @@ function initEventPage() {
   refreshEvent({ silent: false }).then(() => {
     if (currentEvent) {
       refreshTimerId = window.setInterval(() => {
+        if (document.hidden) return; // sin pestaña visible no se gastan peticiones
         refreshEvent({ silent: true });
       }, REFRESH_INTERVAL_MS);
     }

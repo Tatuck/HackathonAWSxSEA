@@ -1,204 +1,268 @@
-# SEA Avisos — Módulo 6: Comunicación entre clubs
+# SEA Avisos
 
-> **No sustituimos WhatsApp, lo organizamos.**  
-> SEA centraliza las inscripciones a los eventos de todos los clubs universitarios y avisa **solo a quien le importa**, por correo electrónico (Amazon SES con adjunto `.ics`) y por WhatsApp (enlace directo al grupo del evento y mensajes listos para reenviar con `wa.me`).
+**No sustituimos WhatsApp, lo organizamos.** Un tablón único para los eventos de los 7 clubs universitarios de la SEA, con inscripción en segundos y avisos que llegan solo a quien está apuntado.
 
-Proyecto desarrollado para el **Hackathon AWS x SEA** (Módulo 6: comunicación interuniversitaria).  
-Región AWS: `eu-west-1` (Irlanda). Sin frameworks ni paso de build: HTML + CSS + JavaScript vanilla (módulos ES) en el frontend y Python 3.12 (solo biblioteca estándar + `boto3`) en el backend.
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![AWS Lambda](https://img.shields.io/badge/AWS-Lambda-FF9900?logo=awslambda&logoColor=white)
+![DynamoDB](https://img.shields.io/badge/AWS-DynamoDB-4053D6?logo=amazondynamodb&logoColor=white)
+![Amazon SES](https://img.shields.io/badge/AWS-SES-DD344C?logo=amazonaws&logoColor=white)
+![CloudFront](https://img.shields.io/badge/AWS-CloudFront-8C4FFF?logo=amazonaws&logoColor=white)
+![Vanilla JS](https://img.shields.io/badge/JavaScript-sin%20frameworks-F7DF1E?logo=javascript&logoColor=black)
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
+
+Proyecto creado en el **Hackathon AWS x SEA** (módulo 6: comunicación entre clubs).
+**Demo en vivo:** https://d3l6rspsiepg2y.cloudfront.net
+
+![Portada de SEA Avisos](docs/img/home.png)
 
 ---
 
 ## El problema
 
-La red SEA agrupa **7 clubs universitarios** (UC3M, UPM, Comillas ICADE, UCJC, UCM, UEM y CUNEF) que organizan eventos abiertos a estudiantes de cualquier universidad:
+La SEA agrupa siete clubs universitarios de Madrid (UC3M, UPM, Comillas ICADE, UCJC, UCM, UEM y CUNEF). Sus eventos están abiertos a cualquier estudiante, pero:
 
-- Cada club comunica sus actividades en su propio grupo de WhatsApp.
-- Si CUNEF organiza una charla abierta, un estudiante de la UPM difícilmente se entera a tiempo.
-- Si cambia el aula o la hora a última hora, los avisos se pierden entre cientos de mensajes y no llegan a los asistentes de otras universidades.
-- Los organizadores no saben cuánta gente viene de cada universidad ni tienen una forma rápida de avisar únicamente a los inscritos.
+- cada club anuncia sus actividades en su propio grupo de WhatsApp, así que un estudiante de la UPM casi nunca se entera de lo que organiza CUNEF;
+- si cambia el aula o la hora, el aviso se pierde entre cientos de mensajes;
+- los organizadores no saben de qué universidad viene su público ni pueden avisar solo a los inscritos.
 
 ## La solución
 
-**SEA Avisos** ofrece un punto único de descubrimiento, inscripción y comunicación sin obligar a los estudiantes a abandonar WhatsApp:
+| | Funcionalidad |
+|---|---|
+| 🗂️ | **Tablón interuniversitario:** los eventos de los 7 clubs en un sitio, con filtro y desglose de inscritos por universidad en tiempo real. |
+| ✍️ | **Inscripción en 15 segundos:** correo de confirmación con archivo `.ics` para el calendario y enlace directo al grupo de WhatsApp del evento. |
+| 🎓 | **Verificación del correo universitario:** código de 6 dígitos por correo, con caducidad, límite de intentos y espera entre envíos. |
+| 📣 | **Panel de organizador:** inscritos por universidad, avisos (`info`, `cambio`, `recordatorio`) por correo solo a los inscritos y un botón que abre el mismo aviso en WhatsApp (`wa.me`) listo para reenviar al grupo. |
+| ✨ | **Redacción con IA (opcional):** de una nota breve a un correo formal y un mensaje de WhatsApp con Amazon Bedrock. |
 
-1. **Feed unificado interuniversitario:** todos los eventos de los 7 clubs en una sola web, filtrables por universidad, con el desglose en tiempo real de inscritos por universidad.
-2. **Inscripción en 15 segundos:** al apuntarse, el asistente recibe al instante un **correo de confirmación con archivo `.ics`** para añadir el evento a su calendario y un botón directo para **unirse al grupo de WhatsApp del evento**.
-3. **Panel de organizador con avisos multicanal:** protegido por `adminCode` por evento. Permite consultar inscritos por universidad, enviar avisos (`info`, `change`, `reminder`) por correo solo a los inscritos y abrir en un clic un mensaje preformateado en WhatsApp (`https://wa.me/?text=...`) listo para reenviar al grupo.
-4. **Redacción asistida con IA (opcional ⭐):** genera a partir de una nota breve la versión formal para correo y la versión corta con emojis para WhatsApp usando Amazon Bedrock.
+![Detalle de un evento](docs/img/event.png)
 
 ---
 
 ## Arquitectura
 
-```text
-Móvil / navegador
-   │
-   ▼
-S3 (web estática)  frontend/  ── fetch ──►  Lambda Function URL (sin API Gateway)
-                                              │  backend/src/app.py (router)
-                                              ├─► DynamoDB  tabla "sea-avisos"
-                                              ├─► SES       correos (confirmación, avisos, recordatorio, .ics)
-                                              └─► Bedrock ⭐ redactar aviso en versión correo + WhatsApp
+100 % serverless, sin frameworks ni paso de build.
 
-WhatsApp: sin API. Enlace al grupo del evento + botones https://wa.me/?text=...
+```mermaid
+flowchart LR
+    U([Navegador / móvil]) -->|HTTPS| CF[CloudFront]
+    CF -->|cabecera secreta| S3[(S3<br/>web estática)]
+    U -->|fetch JSON| L[Lambda Function URL<br/>Python 3.12]
+    L --> D[(DynamoDB<br/>tabla única)]
+    L --> SES[SES<br/>correos + .ics]
+    L -.->|opcional| B[Bedrock<br/>redacción IA]
+    U -.->|wa.me / enlace al grupo| W([WhatsApp])
 ```
 
----
-
-## Servicios AWS usados y por qué
-
-Todo el backend es **100 % serverless** en `eu-west-1`, diseñado para tener **coste de céntimos al mes** (o \$0 dentro de la capa gratuita) y desplegarse en minutos:
-
-| Servicio AWS | Uso en SEA Avisos | Por qué se eligió |
+| Servicio | Uso | Por qué |
 |---|---|---|
-| **Amazon S3** | Alojamiento de la web estática (`frontend/`). | Cero servidores que mantener, despliegue inmediato con `aws s3 sync` y coste despreciable. |
-| **AWS Lambda + Function URL** | Única función `sea-avisos-api` (Python 3.12) con router interno, `AuthType NONE` y CORS `*`. | Evita configurar y pagar Amazon API Gateway; `boto3` ya viene incluido en el runtime, sin empaquetar dependencias externas. |
-| **Amazon DynamoDB** | Tabla single-table `sea-avisos` (`PK`, `SK`, modo `PAY_PER_REQUEST`). | Escalado automático sin aprovisionar capacidad, latencia de milisegundos y facturación solo por lectura/escritura real. |
-| **Amazon SES** | Envío de correos HTML de confirmación (con adjunto `.ics` vía `SendRawEmail`), avisos y recordatorios. | Servicio gestionado, fiable y mucho más económico que alternativas de terceros; integración directa desde Lambda con `boto3`. |
-| **Amazon Bedrock** *(opcional ⭐)* | Redacción de avisos en dos formatos (correo formal + WhatsApp con emojis) vía `converse`. | Permite añadir IA generativa sin gestionar servidores ni claves externas, usando el mismo rol IAM de la Lambda. |
-| **AWS IAM** | Rol `sea-avisos-lambda-role` con política de mínimos privilegios (`infra/policy.json`). | Concede a la Lambda acceso únicamente a la tabla `sea-avisos`, envío por SES, invocación de Bedrock y escritura de logs en CloudWatch. |
+| **CloudFront + S3** | Web estática por HTTPS. | Sin servidores; el bucket solo responde a CloudFront. |
+| **Lambda + Function URL** | Una función (`sea-avisos-api`) con router interno. | Sin API Gateway: menos piezas y menos coste. `boto3` ya viene en el runtime. |
+| **DynamoDB** | Diseño *single-table* (`PK`/`SK`) con TTL. | Milisegundos de latencia y capacidad dentro de la capa gratuita. |
+| **SES** | Confirmaciones con `.ics`, avisos y códigos de verificación. | Integración directa desde Lambda, céntimos por miles de correos. |
+| **Bedrock** *(opcional)* | Redacción de avisos con `converse`. | IA generativa con el mismo rol IAM, sin claves externas. |
+| **IAM** | Rol con mínimos privilegios ([`infra/policy.json`](infra/policy.json)). | La Lambda solo toca su tabla, SES, Bedrock y sus logs. |
 
----
+**Modelo de datos (tabla `sea-avisos`):**
 
-## Estructura del repositorio
-
-```text
-.
-├── PLAN.md                     # Plan de ejecución, contrato y reparto de trabajo
-├── README.md                   # Documentación del proyecto y guía de despliegue
-├── docs/
-│   └── demo.md                 # Guion de demo de 2 minutos, checklist y FAQ del jurado
-├── infra/
-│   ├── policy.json             # Política IAM para la Lambda
-│   ├── deploy.sh               # Crea/actualiza DynamoDB, IAM, Lambda y Function URL
-│   ├── deploy-front.sh         # Crea bucket S3 estático y sube frontend/
-│   └── seed.sh                 # Carga 4 eventos de ejemplo e inscripciones vía API
-├── backend/
-│   └── src/
-│       ├── app.py              # Handler de Lambda Function URL (payload 2.0) y router
-│       ├── db.py               # Acceso a DynamoDB (tabla sea-avisos)
-│       ├── notify.py           # Correos HTML + .ics con SES y formato de texto wa.me
-│       └── ai.py               # (Opcional ⭐) Redacción de avisos con Bedrock
-└── frontend/
-    ├── index.html              # Feed de eventos con filtro y barra por universidad
-    ├── event.html              # Detalle de evento, avisos e inscripción en directo
-    ├── admin.html              # Panel de organizador (crear evento, avisos, recordatorios)
-    ├── css/
-    │   └── styles.css          # Diseño mobile-first (identidad visual SEA)
-    └── js/
-        ├── config.js           # API_URL y flag MOCK (true/false)
-        ├── universities.js     # Catálogo fijo de las 7 universidades y sus colores
-        ├── api.js              # Cliente HTTP (o delegación al mock si MOCK = true)
-        ├── mock.js             # Datos de prueba en memoria para desarrollo y plan B
-        ├── public.js           # Lógica de index.html y event.html (refresco cada 5 s)
-        └── admin.js            # Lógica de admin.html
-```
-
----
-
-## Contrato resumido de la API
-
-Todas las respuestas son JSON (`Content-Type: application/json`). Los errores devuelven `{"error": "texto"}` con código HTTP `400`, `403` o `404`. El campo `adminCode` **nunca** se devuelve en respuestas públicas.
-
-| Método y ruta | Cuerpo (JSON) | Respuesta |
+| Elemento | PK | SK |
 |---|---|---|
-| `GET /events` | — | `{"events": [Evento público + "signupCount": n]}` ordenados por fecha |
-| `POST /events` | `{title, club, university, date, location, description, whatsappGroupUrl, adminCode}` | `{"event": Evento público}` |
-| `GET /events/{id}` | — | `{"event": Evento público, "signupCount": n, "byUniversity": {...}, "announcements": [Aviso]}` |
-| `POST /events/{id}/signups` | `{name, email, university, channels}` | `{"ok": true, "whatsappGroupUrl": "...", "emailSent": true\|false}` |
-| `GET /events/{id}/signups?code=<adminCode>` | — | `{"signups": [Inscripción]}` (`403` si el código no coincide) |
-| `POST /events/{id}/announcements` | `{adminCode, type, message}` | `{"ok": true, "sentTo": n, "whatsappText": "..."}` |
-| `POST /events/{id}/remind` | `{adminCode}` | Igual que `announcements` con `type = "reminder"` |
-| ⭐ `POST /ai/draft` | `{eventId, note}` | `{"email": {"subject": "...", "body": "..."}, "whatsapp": "..."}` (`501` si no está activo) |
-
-**IDs de universidades soportados:** `uc3m`, `upm`, `icade`, `ucjc`, `ucm`, `uem`, `cunef`.  
-**Modelo single-table en DynamoDB (`sea-avisos`):**
-- Evento: `PK = EVENT#<id>`, `SK = META`
-- Inscripción: `PK = EVENT#<id>`, `SK = SIGNUP#<email>`
-- Aviso: `PK = EVENT#<id>`, `SK = ANN#<timestamp ISO>`
+| Evento | `EVENT#<id>` | `META` |
+| Inscripción | `EVENT#<id>` | `SIGNUP#<email>` |
+| Aviso | `EVENT#<id>` | `ANN#<fecha ISO>` |
+| Código de verificación | `USER#<email>` | `VERIFY` (caduca por TTL) |
+| Perfil verificado | `USER#<email>` | `PROFILE` |
+| Contador de peticiones | `RATE#ip#<ip>` | `<inicio de la ventana>` (caduca por TTL) |
 
 ---
 
-## Cómo probar y desplegar
+## Seguridad y control de costes
 
-### 1. Prueba rápida en local (modo mock, sin AWS)
+La web es pública y la API no tiene login, así que el despliegue está pensado para que **nadie pueda disparar la factura ni usar la app para enviar spam**:
 
-El frontend funciona desde el primer minuto contra datos en memoria (`frontend/js/mock.js`):
+| Riesgo | Medida |
+|---|---|
+| Ráfagas de peticiones | Límite de **30 POST por IP y hora** (`429`), contado en DynamoDB con TTL. |
+| Coste ilimitado de Lambda | **Concurrencia reservada** (5 ejecuciones a la vez por defecto). |
+| Coste ilimitado de DynamoDB | **Capacidad aprovisionada** de 20 RCU / 10 WCU: gratis dentro de la capa gratuita permanente y techo fijo de gasto. |
+| Gasto en IA | `/ai/draft` exige el código de organizador del evento; la nota se limita a 500 caracteres. Bedrock está **desactivado** si no se define `BEDROCK_MODEL_ID`. |
+| Eventos basura en el tablón | Publicar eventos exige una **clave de organizador** (`EVENT_CREATE_KEY`). |
+| Spam a terceros por correo | Validación de email, espera de 60 s entre códigos al mismo correo y límite por IP. En el *sandbox* de SES solo se envía a direcciones verificadas. |
+| Peticiones enormes | Cuerpo máximo de 16 KB y longitud máxima por campo. |
+| XSS con enlaces | El enlace de WhatsApp solo admite `https://chat.whatsapp.com/` o `https://wa.me/`, y el front escapa todo lo que pinta. |
+| Descargas directas de S3 | El bucket solo sirve peticiones con la cabecera secreta que añade CloudFront. |
+| Logs que crecen sin fin | Retención de CloudWatch de 7 días. |
+| Llamadas desde otras webs | CORS limitado al dominio de CloudFront (y `localhost` para desarrollo). |
+| Pestañas abiertas sondeando | El front refresca cada 10 s y deja de hacerlo si la pestaña no está visible. |
 
-1. Comprueba que en `frontend/js/config.js` esté activo `export const MOCK = true;`.
-2. Levanta un servidor estático local:
-   ```bash
-   python3 -m http.server -d frontend 8000
-   ```
-3. Abre `http://localhost:8000` (feed público) y `http://localhost:8000/admin.html` (panel organizador, código `demo`).
+El `adminCode` de cada evento **nunca** sale en las respuestas públicas.
+
+### Coste estimado
+
+Con tráfico de portfolio (cientos de visitas al mes) todo cabe en la capa gratuita de AWS:
+
+| Servicio | Capa gratuita | Coste esperado |
+|---|---|---|
+| Lambda | 1 M peticiones y 400 000 GB-s al mes, siempre | 0 € |
+| DynamoDB | 25 GB y 25 RCU / 25 WCU aprovisionadas, siempre | 0 € |
+| CloudFront | 1 TB y 10 M peticiones al mes, siempre | 0 € |
+| S3 | — | < 0,01 € (la web pesa ~1 MB) |
+| SES | — | 0,10 $ por 1 000 correos |
+| Bedrock | — | 0 € si está desactivado |
+
+> Las condiciones de la capa gratuita cambian según la antigüedad y el tipo de cuenta; revísalas en tu consola. Crea siempre un presupuesto con alerta (abajo).
 
 ---
 
-### 2. Despliegue en AWS (`eu-west-1`)
+## Probar en local (sin AWS)
 
-#### Requisitos previos
-1. **Seguridad y costes (obligatorio):**
-   - Activar **MFA en la cuenta root** de AWS.
-   - Crear un **AWS Budget** (p. ej. 10 \$ con alerta por correo).
-2. **AWS CLI v2** configurada en región `eu-west-1` (`aws configure` o `aws login`), o bien usar **AWS CloudShell** directamente desde la consola.
-3. **Amazon SES en `eu-west-1`:**
-   - Ir a *SES → Identities* y verificar el correo remitente (`SENDER_EMAIL`) y los correos de prueba que vayan a recibir notificaciones (mientras la cuenta esté en modo sandbox, SES solo envía a direcciones verificadas).
-4. *(Opcional ⭐)* **Amazon Bedrock (`eu-west-1`):** habilitar acceso al modelo elegido en *Model access* y definir `BEDROCK_MODEL_ID`.
-
-#### Paso 1: Desplegar el backend (`infra/deploy.sh`)
+El front funciona contra datos en memoria (`frontend/js/mock.js`):
 
 ```bash
-export TABLE_NAME=sea-avisos
-export SENDER_EMAIL=tu-correo-verificado@ejemplo.com
-export FRONTEND_URL=http://localhost:8000
-# Opcional (Bedrock):
-# export BEDROCK_MODEL_ID=eu.anthropic.claude-3-5-sonnet-20240620-v1:0
-
-chmod +x infra/deploy.sh infra/deploy-front.sh infra/seed.sh
-./infra/deploy.sh
+python3 -m http.server -d frontend 8000
 ```
 
-El script crea (de forma idempotente) la tabla DynamoDB `sea-avisos`, el rol IAM `sea-avisos-lambda-role`, la función Lambda `sea-avisos-api` y su **Function URL**, que imprimirá al terminar.
+Abre http://localhost:8000 (tablón) y http://localhost:8000/admin.html (panel de organizador, entra como «Clara Vidal»).
 
-#### Paso 2: Conectar el frontend y desplegar en S3 + CloudFront (`infra/deploy-front.sh`)
-
-1. Edita `frontend/js/config.js`, pega la URL de la Lambda en `API_URL` y cambia `MOCK = false`.
-2. Sube el frontend a S3 (el script crea también una distribución CloudFront delante para servirlo por HTTPS):
-   ```bash
-   ./infra/deploy-front.sh
-   ```
-3. Copia la URL `https://...cloudfront.net` que imprime el script y vuelve a ejecutar `./infra/deploy.sh` con `FRONTEND_URL=<url-https>` para que los enlaces incluidos en correos y mensajes de WhatsApp apunten a la web publicada.
-
-#### Paso 3: Cargar datos de ejemplo (`infra/seed.sh`)
+Pruebas del backend sin tocar AWS:
 
 ```bash
-./infra/seed.sh <API_URL>
+cd backend/src && python3 app.py && python3 ai.py
 ```
 
-Crea 4 eventos de ejemplo de clubs distintos (UC3M, CUNEF, UPM e ICADE) con `adminCode` `demo` y unas 10 inscripciones repartidas entre universidades.
+---
 
-#### Solución rápida de problemas
-- **Error CORS en el navegador:** revisa que la Lambda Function URL tenga `AllowOrigins: *`, métodos `GET`/`POST` y cabecera `content-type`.
-- **No llega el correo:** verifica que tanto remitente como destinatario estén confirmados en SES (`eu-west-1`) y revisa la carpeta de spam.
-- **`AccessDenied` en logs:** revisa que `infra/policy.json` incluya los permisos de DynamoDB, SES y Bedrock.
-- **Error `502`:** consulta los logs de `/aws/lambda/sea-avisos-api` en Amazon CloudWatch.
+## Despliegue en AWS (`eu-west-1`)
+
+### Requisitos
+
+- **AWS CLI v2** configurada (`aws configure`) o **AWS CloudShell**.
+- **MFA en la cuenta root** y un **presupuesto con alerta**, por ejemplo de 1 $:
+
+  ```bash
+  aws budgets create-budget --account-id "$(aws sts get-caller-identity --query Account --output text)" \
+    --budget '{"BudgetName":"sea-avisos","BudgetLimit":{"Amount":"1","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+    --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":50,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"tu@correo.com"}]}]'
+  ```
+
+- **SES:** verifica el correo remitente en *SES → Identities*. Para una demo pública, **quédate en el *sandbox***: SES solo enviará a direcciones verificadas, así que nadie puede usar la app para mandar correos a terceros. Si el correo no sale, la web muestra el código de verificación en pantalla y la demo sigue funcionando.
+
+### 1. Backend
+
+```bash
+SENDER_EMAIL=tu-correo-verificado@ejemplo.com ./infra/deploy.sh
+```
+
+Crea (o actualiza) la tabla DynamoDB, el rol IAM, la Lambda y su Function URL, y al final imprime `API_URL` y `EVENT_CREATE_KEY` (la clave para publicar eventos; guárdala).
+
+Variables opcionales:
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `FRONTEND_URL` | vacío | URL de CloudFront: enlaces de los correos y CORS. |
+| `EVENT_CREATE_KEY` | la actual o una aleatoria | Clave para publicar eventos. |
+| `MAX_CONCURRENCY` | `5` | Lambdas a la vez. |
+| `RATE_LIMIT_PER_HOUR` | `30` | POST por IP y hora. |
+| `BEDROCK_MODEL_ID` | vacío (IA apagada) | Por ejemplo `eu.anthropic.claude-haiku-4-5-20251001-v1:0`, tras activar el modelo en Bedrock. |
+
+### 2. Frontend
+
+```bash
+API_URL=https://xxxx.lambda-url.eu-west-1.on.aws ./infra/deploy-front.sh
+```
+
+Sube `frontend/` a S3, genera `js/config.js` con la URL de la API (el repositorio se queda en modo demo) y crea CloudFront. Sin `API_URL`, la web se publica en modo demo, sin backend y sin coste de API.
+
+En el primer despliegue, vuelve a lanzar el backend con la URL de CloudFront para fijar CORS y los enlaces de los correos:
+
+```bash
+SENDER_EMAIL=... FRONTEND_URL=https://xxxx.cloudfront.net ./infra/deploy.sh
+```
+
+### 3. Datos de ejemplo (opcional)
+
+```bash
+EVENT_CREATE_KEY=<clave> ./infra/seed.sh https://xxxx.lambda-url.eu-west-1.on.aws
+```
+
+Crea 5 eventos de distintos clubs con código de organizador `demo` y 14 inscripciones.
+
+### Borrarlo todo
+
+```bash
+aws lambda delete-function --function-name sea-avisos-api
+aws dynamodb delete-table --table-name sea-avisos
+aws iam delete-role-policy --role-name sea-avisos-lambda-role --policy-name sea-avisos-lambda-policy
+aws iam delete-role --role-name sea-avisos-lambda-role
+aws logs delete-log-group --log-group-name /aws/lambda/sea-avisos-api
+aws s3 rb "s3://sea-avisos-front-$(aws sts get-caller-identity --query Account --output text)" --force
+```
+
+La distribución de CloudFront se desactiva y se borra desde la consola (*CloudFront → Disable → Delete*).
+
+### Problemas típicos
+
+- **Error de CORS:** `FRONTEND_URL` no coincide con el dominio desde el que abres la web; vuelve a lanzar `deploy.sh`.
+- **`429`:** has superado el límite por IP; espera una hora o sube `RATE_LIMIT_PER_HOUR`.
+- **No llega el correo:** en el *sandbox* el destinatario también tiene que estar verificado; mira también el spam.
+- **`403` en la web justo después de desplegar:** CloudFront tarda unos minutos en propagar la cabecera secreta.
+- **`500`:** revisa los logs de `/aws/lambda/sea-avisos-api` en CloudWatch.
 
 ---
+
+## API
+
+Respuestas en JSON; los errores son `{"error": "texto"}` con `400`, `401`, `403`, `404`, `413` o `429`.
+
+| Método y ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `GET /events` | — | `{"events": [evento + signupCount]}` por fecha |
+| `POST /events` | `{title, club, university, date, location, description, whatsappGroupUrl, adminCode, createKey}` | `{"event": evento}` |
+| `GET /events/{id}` | — | `{"event", "signupCount", "byUniversity", "announcements"}` |
+| `POST /events/{id}/signups` | `{name, email, university}` | `{"ok", "whatsappGroupUrl", "emailSent"}` |
+| `GET /events/{id}/signups?code=…` | — | `{"signups": [...]}` (solo organizador) |
+| `POST /events/{id}/announcements` | `{adminCode, type, message}` | `{"ok", "sentTo", "whatsappText"}` |
+| `POST /events/{id}/remind` | `{adminCode}` | igual que `announcements` |
+| `POST /verify/start` | `{email, university}` | `{"ok", "emailSent", "devCode"?}` |
+| `POST /verify/confirm` | `{email, code}` | `{"verified": true}` |
+| `POST /ai/draft` | `{eventId, note, adminCode}` | `{"email": {subject, body}, "whatsapp"}` (`501` si la IA está apagada) |
+
+Universidades: `uc3m`, `upm`, `icade`, `ucjc`, `ucm`, `uem`, `cunef`.
+
+---
+
+## Estructura
+
+```text
+backend/src/
+  app.py        Router de la Lambda, validación y límites (con pruebas locales en __main__)
+  db.py         Acceso a DynamoDB
+  notify.py     Correos HTML, adjunto .ics y texto para WhatsApp
+  ai.py         Redacción con Bedrock (opcional)
+frontend/
+  index.html    Tablón de eventos
+  event.html    Detalle e inscripción
+  admin.html    Panel de organizador
+  perfil.html   Perfil y verificación del correo universitario
+  js/           api.js, mock.js, session.js, public.js, admin.js…
+  css/
+infra/
+  deploy.sh        DynamoDB, IAM, Lambda, Function URL, límites de coste
+  deploy-front.sh  S3 + CloudFront
+  seed.sh          Datos de ejemplo
+  policy.json      Política IAM de la Lambda
+docs/demo.md       Guion de la demo del hackathon
+PLAN.md            Plan y contrato con el que se construyó en el hackathon
+```
 
 ## Siguientes pasos
 
-- **API oficial de WhatsApp Business (Meta Cloud API):** envío automatizado de notificaciones y recordatorios directamente al WhatsApp de los inscritos sin depender del reenvío manual.
-- **Autenticación con Amazon Cognito (integración con Módulo 3):** sustituir el `adminCode` por evento por cuentas reales de estudiantes y roles de organizador de club.
-- **Integración con el calendario compartido (Módulo 4):** sincronización bidireccional de eventos y suscripción iCal/Webcal por universidad o club.
-- **Recordatorios automáticos con Amazon EventBridge Scheduler:** disparar `remind` automáticamente 24 horas y 1 hora antes de cada evento.
-- **Resumen semanal (digest):** correo semanal personalizado con los próximos eventos abiertos de los 7 clubs.
+- **Login real con Amazon Cognito** en lugar del código por evento y la clave de organizador.
+- **API de WhatsApp Business** para enviar los avisos sin reenvío manual.
+- **Recordatorios automáticos** con EventBridge Scheduler 24 h y 1 h antes.
+- **Suscripción iCal** por club o universidad y resumen semanal por correo.
+- **AWS WAF** delante de CloudFront si el tráfico crece.
 
----
+## Licencia
 
-## Lista de verificación de entrega
-
-- [ ] MFA en la cuenta root y AWS Budget activados
-- [ ] Repositorio actualizado con `README.md` y push final
-- [ ] URL de la web en S3 funcionando y abierta en el portátil de la demo
-- [ ] Correos de prueba verificados en SES (`eu-west-1`) y móvil listo para la demo
-- [ ] Entrega enviada en la plataforma del hackathon (repositorio + URL de demo)
+[MIT](LICENSE)
