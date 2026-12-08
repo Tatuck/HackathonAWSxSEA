@@ -13,6 +13,8 @@
 Proyecto creado en el **Hackathon AWS x SEA** (módulo 6: comunicación entre clubs).
 **Demo en vivo:** https://d3l6rspsiepg2y.cloudfront.net
 
+> La demo pública funciona en **modo demo**: trae eventos, inscritos y avisos de ejemplo, y todo lo que hagas (inscribirte, entrar como organizador, crear o programar eventos, enviar avisos) se guarda solo en tu navegador. Nadie más lo ve y no se llama a ningún servicio de AWS. El botón «Reiniciar demo» lo deja como al principio. El backend real se despliega aparte con los scripts de `infra/`.
+
 ![Portada de SEA Avisos](docs/img/home.png)
 
 ---
@@ -171,7 +173,7 @@ Variables opcionales:
 API_URL=https://xxxx.lambda-url.eu-west-1.on.aws ./infra/deploy-front.sh
 ```
 
-Sube `frontend/` a S3, genera `js/config.js` con la URL de la API (el repositorio se queda en modo demo) y crea CloudFront. Sin `API_URL`, la web se publica en modo demo, sin backend y sin coste de API.
+Sube `frontend/` a S3, genera `js/config.js` con la URL de la API (el repositorio se queda en modo demo) y crea CloudFront. **Sin `API_URL`, la web se publica en modo demo:** datos de ejemplo en el navegador de cada visitante, sin backend, sin coste de API y sin nada de lo que abusar. Es como está publicada la demo pública.
 
 En el primer despliegue, vuelve a lanzar el backend con la URL de CloudFront para fijar CORS y los enlaces de los correos:
 

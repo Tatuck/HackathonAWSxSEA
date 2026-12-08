@@ -3220,3 +3220,26 @@ a.card:hover .card-cta span {
     font-size: 0.85rem;
   }
 }
+
+/* Aviso del modo demo (api.js) */
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 8px 16px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.875rem;
+  text-align: center;
+}
+.demo-banner button {
+  font: inherit;
+  color: #ff9900;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

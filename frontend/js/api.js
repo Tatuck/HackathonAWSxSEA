@@ -1,6 +1,22 @@
 import { API_URL, MOCK } from "./config.js";
 import * as mock from "./mock.js";
 
+// Modo demo: todo vive en el navegador del visitante (localStorage). Nadie más ve lo que
+// crea y no se llama a AWS, así que no hay nada de lo que abusar.
+if (MOCK && typeof document !== "undefined" && !document.querySelector(".demo-banner")) {
+  const bar = document.createElement("div");
+  bar.className = "demo-banner";
+  bar.setAttribute("role", "note");
+  bar.innerHTML =
+    'Demo con datos de ejemplo: lo que crees o envíes se queda en tu navegador y no le llega a nadie. ' +
+    '<button type="button">Reiniciar demo</button>';
+  bar.querySelector("button").addEventListener("click", () => {
+    Object.keys(localStorage).filter((k) => k.startsWith("sea")).forEach((k) => localStorage.removeItem(k));
+    location.reload();
+  });
+  document.body.prepend(bar);
+}
+
 function buildUrl(path) {
   const base = String(API_URL || "").replace(/\/+$/, "");
   return `${base}${path}`;
